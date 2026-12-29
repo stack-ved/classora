@@ -1,0 +1,269 @@
+{
+  "dataset_version": "phase5-v1.0.0",
+  "data_origin": "synthetic_regression_fixture",
+  "disclaimer": "All cases below are explicitly labeled synthetic fixtures for preliminary engineering regression testing. They do NOT represent real teacher-labeled classroom data and do NOT constitute empirical classroom validation.",
+  "cases": [
+    {
+      "case_id": "cat_01_fully_correct",
+      "category": "fully_correct",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Isolate 2x = 6", "criterion_type": "intermediate_step", "expected_math": "2x = 6", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2x + 4 = 10", "2x = 6", "x = 3"],
+      "ocr_status": "completed",
+      "expected_classification": "correct_answer_and_reasoning",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 4.0
+    },
+    {
+      "case_id": "cat_02_completely_incorrect",
+      "category": "completely_incorrect",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Isolate 2x = 6", "criterion_type": "intermediate_step", "expected_math": "2x = 6", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2x + 4 = 10", "2x = 14", "x = 7"],
+      "ocr_status": "completed",
+      "expected_classification": "incorrect_answer_conceptual_misunderstanding",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 0.0,
+      "expected_misconception_code": "transposition_sign_error"
+    },
+    {
+      "case_id": "cat_03_partially_correct",
+      "category": "partially_correct",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Isolate 2x = 6", "criterion_type": "intermediate_step", "expected_math": "2x = 6", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2x + 4 = 10", "2x = 6", "x = 4"],
+      "ocr_status": "completed",
+      "expected_classification": "incorrect_answer_arithmetic_error",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 2.0,
+      "expected_misconception_code": "arithmetic_division_slip"
+    },
+    {
+      "case_id": "cat_04_alternative_valid_method",
+      "category": "alternative_valid_method",
+      "question_prompt": "Solve 2(x + 3) = 14",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Expand to 2x + 6 = 14", "criterion_type": "intermediate_step", "expected_math": "2x + 6 = 14", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 4", "criterion_type": "final_answer", "expected_math": "x = 4", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2*(x + 3) = 14", "x + 3 = 7", "x = 4"],
+      "ocr_status": "completed",
+      "expected_classification": "alternative_valid_method",
+      "expected_decision_state": "NEEDS_REASONING_REVIEW",
+      "expected_suggested_marks": 4.0
+    },
+    {
+      "case_id": "cat_05_arithmetic_mistake",
+      "category": "arithmetic_mistake",
+      "question_prompt": "Solve 3x = 15",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 2.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 5", "criterion_type": "final_answer", "expected_math": "x = 5", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["3x = 15", "x = 6"],
+      "ocr_status": "completed",
+      "expected_classification": "incorrect_answer_arithmetic_error",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 0.0,
+      "expected_misconception_code": "arithmetic_division_slip"
+    },
+    {
+      "case_id": "cat_06_conceptual_distributive_error_with_follow_through",
+      "category": "conceptual_misunderstanding",
+      "question_prompt": "Solve 2(x + 3) = 14",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Expand to 2x + 6 = 14", "criterion_type": "intermediate_step", "expected_math": "2x + 6 = 14", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 4", "criterion_type": "final_answer", "expected_math": "x = 4", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2*(x + 3) = 14", "2x + 3 = 14", "2x = 11", "x = 5.5"],
+      "ocr_status": "completed",
+      "expected_classification": "incorrect_answer_conceptual_misunderstanding",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 0.0,
+      "expected_follow_through_valid": true,
+      "expected_misconception_code": "distributive_property_omission"
+    },
+    {
+      "case_id": "cat_07_incomplete_answer",
+      "category": "incomplete_answer",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Isolate 2x = 6", "criterion_type": "intermediate_step", "expected_math": "2x = 6", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2x + 4 = 10", "2x = 6"],
+      "ocr_status": "completed",
+      "expected_classification": "incomplete_attempt",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 2.0
+    },
+    {
+      "case_id": "cat_08_unclear_handwriting",
+      "category": "unclear_handwriting",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 4.0}
+        ]
+      },
+      "student_steps": ["2x + [illegible] = 10", "x = ???"],
+      "ocr_status": "partial",
+      "ocr_warnings": ["Handwriting smudged on line 1."],
+      "expected_classification": "unreadable_response",
+      "expected_decision_state": "NEEDS_OCR_REVIEW",
+      "expected_suggested_marks": null
+    },
+    {
+      "case_id": "cat_09_ocr_error_failed",
+      "category": "ocr_error",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 4.0}
+        ]
+      },
+      "student_steps": [],
+      "ocr_status": "failed",
+      "ocr_warnings": ["OCR provider timed out."],
+      "expected_classification": "unreadable_response",
+      "expected_decision_state": "NEEDS_OCR_REVIEW",
+      "expected_suggested_marks": null
+    },
+    {
+      "case_id": "cat_10_missing_symbols",
+      "category": "missing_symbols",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 4.0}
+        ]
+      },
+      "student_steps": ["2x ??? 4 = 10"],
+      "ocr_status": "partial",
+      "expected_classification": "unreadable_response",
+      "expected_decision_state": "NEEDS_OCR_REVIEW",
+      "expected_suggested_marks": null
+    },
+    {
+      "case_id": "cat_11_ambiguous_question",
+      "category": "ambiguous_question",
+      "question_prompt": "Refer to missing diagram and find x",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 4.0}
+        ]
+      },
+      "student_steps": ["x = 3"],
+      "ocr_status": "completed",
+      "expected_classification": "ambiguous_question_or_rubric",
+      "expected_decision_state": "NEEDS_QUESTION_CLARIFICATION",
+      "expected_suggested_marks": null
+    },
+    {
+      "case_id": "cat_12_missing_rubric",
+      "category": "missing_rubric",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": null,
+      "student_steps": ["2x + 4 = 10", "2x = 6", "x = 3"],
+      "ocr_status": "completed",
+      "expected_classification": "ambiguous_question_or_rubric",
+      "expected_decision_state": "NEEDS_RUBRIC_CLARIFICATION",
+      "expected_suggested_marks": null
+    },
+    {
+      "case_id": "cat_13_equivalent_representation",
+      "category": "equivalent_representation",
+      "question_prompt": "Solve 2x = 1",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 2.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 1/2", "criterion_type": "final_answer", "expected_math": "x = 1/2", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2x = 1", "x = 0.5"],
+      "ocr_status": "completed",
+      "expected_classification": "correct_answer_and_reasoning",
+      "expected_decision_state": "READY_FOR_REVIEW",
+      "expected_suggested_marks": 2.0
+    },
+    {
+      "case_id": "cat_14_correct_result_invalid_reasoning",
+      "category": "correct_result_invalid_reasoning",
+      "question_prompt": "Solve 2x + 4 = 10",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 4.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Isolate 2x = 6", "criterion_type": "intermediate_step", "expected_math": "2x = 6", "marks": 2.0},
+          {"criterion_id": "c2", "description": "Final answer x = 3", "criterion_type": "final_answer", "expected_math": "x = 3", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["2x + 4 = 10", "2x = 14", "x = 3"],
+      "ocr_status": "completed",
+      "expected_classification": "correct_answer_insufficient_reasoning",
+      "expected_decision_state": "NEEDS_REASONING_REVIEW",
+      "expected_suggested_marks": null
+    },
+    {
+      "case_id": "cat_15_domain_sensitive_teacher_override",
+      "category": "teacher_override_domain_sensitive",
+      "question_prompt": "Solve sqrt(x) = 3",
+      "rubric": {
+        "question_id": "q1",
+        "max_marks": 2.0,
+        "criteria": [
+          {"criterion_id": "c1", "description": "Final answer x = 9", "criterion_type": "final_answer", "expected_math": "x = 9", "marks": 2.0}
+        ]
+      },
+      "student_steps": ["sqrt(x) = 3", "x = 9"],
+      "ocr_status": "completed",
+      "expected_decision_state": "NEEDS_REASONING_REVIEW",
+      "expected_suggested_marks": null
+    }
+  ]
+}
