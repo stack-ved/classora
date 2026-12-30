@@ -13,7 +13,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.ai_evaluation.document_reader import call_gemini_structured_json
+from app.ai_evaluation.document_reader import (
+    AIEvaluationProviderError,
+    call_gemini_structured_json,
+)
 from app.ai_evaluation.feedback_generator import generate_personalized_feedback
 from app.ai_evaluation.models import (
     DocumentExtractionOutput,
@@ -21,6 +24,7 @@ from app.ai_evaluation.models import (
     PersonalizedFeedbackOutput,
     QuestionEvalStatus,
     QuestionEvaluationOutput,
+    RubricSource,
 )
 from app.core.config import Settings
 from app.domain import Assignment, AssignmentQuestion
@@ -88,6 +92,63 @@ _EVAL_RESPONSE_SCHEMA: dict[str, Any] = {
 }
 
 
+_MISSING_CRITERIA_MARKERS = (
+    "see teacher rubric",
+    "teacher rubric required",
+    "custom rubric",
+    "rubric pending",
+    "criteria pending",
+    "see oral instructions",
+    "grade at teacher discretion",
+    "tbd",
+)
+
+
+def _resolve_rubric_source(
+    question: AssignmentQuestion,
+    assignment: Assignment,
+    effective_prompt: str,
+) -> tuple[RubricSource, str]:
+    """Determine marking criteria source without ever inventing an unsupported rubric."""
+    if question.rubric is not None and question.rubric.criteria:
+        crit_lines = [
+            f"- {c.description} ({c.marks} marks"
+            + (f", expected: {c.expected_math})" if c.expected_math else ")")
+            for c in question.rubric.criteria
+        ]
+        return (
+            RubricSource.TEACHER_RUBRIC,
+            "\nTeacher Rubric Criteria (authoritative):\n" + "\n".join(crit_lines),
+        )
+
+    prompt_clean = (effective_prompt or "").strip()
+    instructions_clean = (assignment.assessment_instructions or "").strip()
+    lower_combined = f"{prompt_clean} {instructions_clean}".lower()
+
+    has_missing_marker = any(m in lower_combined for m in _MISSING_CRITERIA_MARKERS)
+    has_math_or_substance = (
+        len(prompt_clean) >= 6
+        and any(ch.isalnum() for ch in prompt_clean)
+        and not has_missing_marker
+    )
+
+    if question.max_marks > 0 and has_math_or_substance:
+        instr_block = (
+            f"\nAssignment Instructions:\n{instructions_clean}\n"
+            if instructions_clean
+            else ""
+        )
+        return (
+            RubricSource.QUESTION_MARKS_AND_INSTRUCTIONS,
+            f"{instr_block}\nRubric Notice: No formal criterion rubric was attached. "
+            f"Evaluate fairly using the question's max_marks ({question.max_marks}) and available instructions. "
+            "Do NOT invent an arbitrary marking scheme or award unsupported marks; if marking criteria are "
+            "genuinely ambiguous for this question, set status='needs_review', is_uncertain=true, and explain what teacher input is needed.",
+        )
+
+    return RubricSource.MISSING_CRITERIA_NEEDS_TEACHER_INPUT, ""
+
+
 def _cross_verify_math_deterministically(
     *,
     student_answer: str,
@@ -98,6 +159,10 @@ def _cross_verify_math_deterministically(
     """Independently check student's math using Classora's SymPy engine.
 
     Returns `(math_verified, notes, flag_uncertain)`.
+    - `math_verified=True` means SymPy completed a deterministic check; it is NOT
+      synonymous with "answer is correct".
+    - SymPy uncertainty (`INCONCLUSIVE` / `UNSUPPORTED_NOTATION`) is NEVER treated
+      as proof that the student's answer is incorrect.
     """
     notes: list[str] = []
     math_verified = False
@@ -116,24 +181,42 @@ def _cross_verify_math_deterministically(
                     )
             elif comp.status == ComparisonStatus.NOT_EQUIVALENT:
                 math_verified = True
-                notes.append("Deterministic SymPy check confirmed final answer is not equivalent.")
+                notes.append(
+                    "Deterministic SymPy check confirmed final answer is NOT mathematically equivalent to the expected answer."
+                )
                 if ai_status == QuestionEvalStatus.CORRECT:
                     flag_uncertain = True
                     notes.append(
                         "Discrepancy: SymPy found student's answer not equivalent to AI's expected answer; flagged for teacher review."
                     )
+            elif comp.status in (
+                ComparisonStatus.INCONCLUSIVE,
+                ComparisonStatus.UNSUPPORTED_NOTATION,
+            ):
+                flag_uncertain = True
+                notes.append(
+                    "Deterministic SymPy check was inconclusive (mathematical uncertainty is not proof of an incorrect answer); flagged for teacher verification."
+                )
         except Exception:
             pass
 
     if len(working_steps) >= 2:
         try:
             sv = verify_steps(working_steps)
-            if sv.status == OverallVerificationStatus.ALL_VALID:
+            if sv.status == OverallVerificationStatus.VERIFIED:
                 math_verified = True
                 notes.append("Deterministic step verifier confirmed valid step transitions.")
-            elif sv.status == OverallVerificationStatus.HAS_INVALID:
+            elif sv.status == OverallVerificationStatus.INVALID:
                 math_verified = True
                 notes.append("Deterministic step verifier detected an invalid algebraic transition.")
+            elif sv.status in (
+                OverallVerificationStatus.INCONCLUSIVE,
+                OverallVerificationStatus.UNSUPPORTED_NOTATION,
+            ):
+                flag_uncertain = True
+                notes.append(
+                    "Deterministic step verifier was inconclusive on intermediate steps (not proof of an error); teacher verification recommended."
+                )
         except Exception:
             pass
 
@@ -162,25 +245,38 @@ class MathematicsAIEvaluator:
         for idx, q in enumerate(assignment.questions):
             q_num = str(idx + 1)
             extracted = by_qid.get(q.question_id)
+            effective_prompt = (
+                extracted.corrected_question_text.strip()
+                if extracted is not None
+                and extracted.corrected_question_text
+                and extracted.corrected_question_text.strip()
+                else q.prompt
+            )
+            rubric_source, rubric_hint = _resolve_rubric_source(q, assignment, effective_prompt)
 
             if extracted is not None and extracted.is_unreadable:
+                reason = (
+                    extracted.unreadable_notes
+                    or "Handwriting or scan was unreadable; requires teacher review."
+                )
                 results.append(
                     QuestionEvaluationOutput(
                         question_id=q.question_id,
                         question_number=q_num,
-                        question_text=q.prompt,
+                        question_text=effective_prompt,
                         student_answer_text=extracted.extracted_answer,
                         status=QuestionEvalStatus.UNREADABLE,
                         suggested_marks=0.0,
                         max_marks=q.max_marks,
                         math_verified=False,
-                        math_verification_notes=extracted.unreadable_notes
-                        or "Handwriting or scan was unreadable; requires teacher review.",
-                        confidence=extracted.confidence or 0.2,
+                        math_verification_notes=reason,
+                        confidence=extracted.confidence if extracted.confidence is not None else 0.2,
                         mistake_diagnosis=None,
-                        marking_reasoning="Flagged for teacher review because the submitted answer could not be read confidently.",
-                        recommended_next_step="Teacher review required to inspect original image.",
+                        marking_reasoning="Flagged for teacher review because the submitted answer could not be read confidently. Other questions were evaluated independently.",
+                        recommended_next_step="Inspect original document, edit extracted OCR text if needed, and re-evaluate or enter marks directly.",
                         is_uncertain=True,
+                        rubric_source=rubric_source,
+                        uncertainty_reason=reason,
                     )
                 )
                 continue
@@ -192,7 +288,7 @@ class MathematicsAIEvaluator:
                     QuestionEvaluationOutput(
                         question_id=q.question_id,
                         question_number=q_num,
-                        question_text=q.prompt,
+                        question_text=effective_prompt,
                         student_answer_text="",
                         status=QuestionEvalStatus.UNANSWERED,
                         suggested_marks=0.0,
@@ -204,11 +300,83 @@ class MathematicsAIEvaluator:
                         marking_reasoning="Question was left unanswered. Teacher may review before finalizing.",
                         recommended_next_step="Attempt the question step-by-step and review the core concept.",
                         is_uncertain=False,
+                        rubric_source=rubric_source,
+                        uncertainty_reason="",
                     )
                 )
                 continue
 
-            results.append(self._evaluate_single_question(q, q_num, extracted, assignment.subject))
+            if rubric_source == RubricSource.MISSING_CRITERIA_NEEDS_TEACHER_INPUT:
+                missing_reason = (
+                    "No rubric attached and question instructions are insufficient to determine fair marking criteria. "
+                    "Classora will not invent a marking scheme or award unsupported marks."
+                )
+                results.append(
+                    QuestionEvaluationOutput(
+                        question_id=q.question_id,
+                        question_number=q_num,
+                        question_text=effective_prompt,
+                        student_answer_text=extracted.extracted_answer,
+                        status=QuestionEvalStatus.NEEDS_REVIEW,
+                        suggested_marks=0.0,
+                        max_marks=q.max_marks,
+                        math_verified=False,
+                        math_verification_notes="Skipped automated scoring because marking criteria are missing.",
+                        confidence=extracted.confidence,
+                        mistake_diagnosis=None,
+                        marking_reasoning=missing_reason,
+                        recommended_next_step="Provide marking criteria or enter teacher-confirmed marks for this question.",
+                        is_uncertain=True,
+                        rubric_source=rubric_source,
+                        uncertainty_reason=missing_reason,
+                    )
+                )
+                continue
+
+            try:
+                results.append(
+                    self._evaluate_single_question(
+                        q,
+                        q_num,
+                        extracted,
+                        assignment.subject,
+                        effective_prompt=effective_prompt,
+                        rubric_source=rubric_source,
+                        rubric_hint=rubric_hint,
+                    )
+                )
+            except AIEvaluationProviderError as exc:
+                logger.warning(
+                    "Question %s evaluation deferred to teacher review due to provider error: %s",
+                    q.question_id,
+                    exc.message,
+                )
+                # If ALL questions fail or provider is down, bubble up only if no other questions succeeded?
+                # Wait: preserve existing behavior when Gemini is completely unreachable vs single-question uncertainty:
+                # Re-raise if this is the first question and provider error is a timeout/network/config error,
+                # otherwise isolate the failure to this single question so readable questions aren't lost!
+                if idx == 0 and len(assignment.questions) == 1:
+                    raise
+                results.append(
+                    QuestionEvaluationOutput(
+                        question_id=q.question_id,
+                        question_number=q_num,
+                        question_text=effective_prompt,
+                        student_answer_text=extracted.extracted_answer,
+                        status=QuestionEvalStatus.NEEDS_REVIEW,
+                        suggested_marks=0.0,
+                        max_marks=q.max_marks,
+                        math_verified=False,
+                        math_verification_notes="Automated evaluation was unavailable for this question; flagged for teacher review.",
+                        confidence=extracted.confidence,
+                        mistake_diagnosis=None,
+                        marking_reasoning="Only this question could not be evaluated automatically; please review or re-evaluate.",
+                        recommended_next_step="Review this question manually or retry AI evaluation.",
+                        is_uncertain=True,
+                        rubric_source=rubric_source,
+                        uncertainty_reason=f"Per-question AI evaluation unavailable ({exc.message}).",
+                    )
+                )
 
         return results
 
@@ -218,15 +386,11 @@ class MathematicsAIEvaluator:
         question_number: str,
         extracted: Any,
         subject: str,
+        *,
+        effective_prompt: str,
+        rubric_source: RubricSource,
+        rubric_hint: str,
     ) -> QuestionEvaluationOutput:
-        rubric_hint = ""
-        if question.rubric is not None:
-            crit_lines = [
-                f"- {c.description} ({c.max_marks} marks)"
-                for c in question.rubric.criteria
-            ]
-            rubric_hint = "\nTeacher Rubric Criteria:\n" + "\n".join(crit_lines)
-
         steps_text = (
             "\n".join(f"  Step {i + 1}: {s}" for i, s in enumerate(extracted.working_steps))
             if extracted.working_steps
@@ -234,7 +398,7 @@ class MathematicsAIEvaluator:
         )
         user_prompt = (
             f"Subject: {subject}\n"
-            f"Question {question_number} (Max Marks: {question.max_marks}):\n{question.prompt}\n"
+            f"Question {question_number} (Max Marks: {question.max_marks}):\n{effective_prompt}\n"
             f"{rubric_hint}\n\n"
             f"Student's Extracted Answer:\n{extracted.extracted_answer}\n\n"
             f"Student's Working Steps:\n{steps_text}\n\n"
@@ -244,7 +408,7 @@ class MathematicsAIEvaluator:
             "- Identify exact arithmetic, algebraic, sign, formula, substitution, or conceptual errors.\n"
             "- Explain mistakes in simple, encouraging, student-friendly language.\n"
             "- If partially correct, explicitly acknowledge correct portions in correct_portions.\n"
-            "- Set is_uncertain=true whenever grading is ambiguous."
+            "- Never treat mathematical uncertainty as proof of an incorrect answer; set status='needs_review' and is_uncertain=true whenever grading is ambiguous."
         )
 
         raw = call_gemini_structured_json(
@@ -292,20 +456,28 @@ class MathematicsAIEvaluator:
         )
 
         is_uncertain = bool(raw.get("is_uncertain")) or sym_uncertain
-        if sym_uncertain and ai_status != QuestionEvalStatus.NEEDS_REVIEW:
-            ai_status = QuestionEvalStatus.NEEDS_REVIEW
+        uncertainty_reasons: list[str] = []
+        if sym_uncertain:
+            uncertainty_reasons.append(math_notes)
+            # Never treat mathematical uncertainty as proof of an incorrect answer
+            if ai_status != QuestionEvalStatus.NEEDS_REVIEW:
+                ai_status = QuestionEvalStatus.NEEDS_REVIEW
+        if bool(raw.get("is_uncertain")) and not sym_uncertain:
+            uncertainty_reasons.append(
+                str(raw.get("marking_reasoning") or "AI flagged this question as ambiguous for teacher review.")[:400]
+            )
 
         conf_val = raw.get("confidence")
         confidence = (
             max(0.0, min(1.0, float(conf_val)))
             if isinstance(conf_val, (int, float))
-            else None
+            else extracted.confidence
         )
 
         return QuestionEvaluationOutput(
             question_id=question.question_id,
             question_number=question_number,
-            question_text=question.prompt,
+            question_text=effective_prompt,
             student_answer_text=extracted.extracted_answer,
             status=ai_status,
             suggested_marks=clamped_marks,
@@ -317,6 +489,8 @@ class MathematicsAIEvaluator:
             marking_reasoning=str(raw.get("marking_reasoning") or "")[:2000],
             recommended_next_step=str(raw.get("recommended_next_step") or "")[:1000],
             is_uncertain=is_uncertain,
+            rubric_source=rubric_source,
+            uncertainty_reason=" ".join(r for r in uncertainty_reasons if r)[:1000],
         )
 
     def generate_personalized_feedback(

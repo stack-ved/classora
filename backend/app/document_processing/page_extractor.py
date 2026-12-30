@@ -9,7 +9,7 @@ import io
 import math
 
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.core.config import settings
 from app.document_processing.models import (
@@ -176,35 +176,91 @@ def _prepare_single_image(
     max_width: int,
     max_height: int,
     max_pixels: int,
+    max_pages: int = 20,
 ) -> PageExtractionResult:
+    extracted_pages: list[ExtractedPage] = []
     try:
         with Image.open(io.BytesIO(raw_bytes)) as img:
-            width, height = img.size
-            if width <= 0 or height <= 0:
-                return _fail(
-                    PageExtractionErrorCode.IMAGE_PREPARATION_FAILED,
-                    "Image has invalid dimensions.",
-                    source_format=source_format,
-                )
-            if width > max_width or height > max_height or (width * height) > max_pixels:
+            # Handle multi-frame TIFFs (extract each page) vs GIF (extract first static frame)
+            n_frames = getattr(img, "n_frames", 1)
+            frame_count = n_frames if source_format == DocumentFormat.TIFF else 1
+            if frame_count > max_pages:
                 return _fail(
                     PageExtractionErrorCode.RENDER_LIMIT_EXCEEDED,
-                    f"Image dimensions ({width}x{height}) exceed allowed limits.",
+                    f"Image frame count ({frame_count}) exceeds maximum limit of {max_pages}.",
                     source_format=source_format,
                 )
 
-            if img.mode == "RGB":
-                # Already RGB: preserve original bytes without unnecessary re-encoding
-                out_bytes = raw_bytes
-            else:
-                rgb_img = img.convert("RGB")
+            for frame_idx in range(frame_count):
+                if frame_count > 1:
+                    img.seek(frame_idx)
+                elif source_format == DocumentFormat.GIF and n_frames > 1:
+                    img.seek(0)
+
+                # Apply EXIF orientation tag if present (e.g. phone photos)
+                exif = img.getexif() if hasattr(img, "getexif") else None
+                orientation = exif.get(274, 1) if exif else 1
+                needs_transpose = orientation not in (None, 1)
+                working = ImageOps.exif_transpose(img) if needs_transpose else img
+
                 try:
-                    buf = io.BytesIO()
-                    pil_fmt = "PNG" if source_format == DocumentFormat.PNG else "JPEG"
-                    rgb_img.save(buf, format=pil_fmt)
-                    out_bytes = buf.getvalue()
+                    width, height = working.size
+                    if width <= 0 or height <= 0:
+                        return _fail(
+                            PageExtractionErrorCode.IMAGE_PREPARATION_FAILED,
+                            "Image has invalid dimensions.",
+                            source_format=source_format,
+                        )
+                    if width > max_width or height > max_height or (width * height) > max_pixels:
+                        return _fail(
+                            PageExtractionErrorCode.RENDER_LIMIT_EXCEEDED,
+                            f"Image dimensions ({width}x{height}) exceed allowed limits.",
+                            source_format=source_format,
+                        )
+
+                    # Preserve exact bytes for upright RGB PNG/JPEG; safely convert all other formats
+                    # (WEBP, BMP, TIFF, GIF, HEIC, or EXIF-rotated/non-RGB) into lossless RGB PNG.
+                    if (
+                        frame_count == 1
+                        and not needs_transpose
+                        and source_format in (DocumentFormat.PNG, DocumentFormat.JPEG)
+                        and working.mode == "RGB"
+                    ):
+                        out_bytes = raw_bytes
+                        out_format = source_format
+                    else:
+                        rgb_img = working.convert("RGB")
+                        try:
+                            buf = io.BytesIO()
+                            if (
+                                source_format == DocumentFormat.JPEG
+                                and frame_count == 1
+                                and not needs_transpose
+                            ):
+                                rgb_img.save(buf, format="JPEG", quality=95)
+                                out_format = DocumentFormat.JPEG
+                            else:
+                                rgb_img.save(buf, format="PNG")
+                                out_format = DocumentFormat.PNG
+                            out_bytes = buf.getvalue()
+                        finally:
+                            rgb_img.close()
                 finally:
-                    rgb_img.close()
+                    if needs_transpose and working is not img:
+                        working.close()
+
+                extracted_pages.append(
+                    ExtractedPage(
+                        page_index=frame_idx,
+                        page_number=frame_idx + 1,
+                        image_format=out_format,
+                        width=width,
+                        height=height,
+                        image_bytes=out_bytes,
+                        source_format=source_format,
+                        render_dpi=None,
+                    )
+                )
     except Image.DecompressionBombError:
         return _fail(
             PageExtractionErrorCode.RENDER_LIMIT_EXCEEDED,
@@ -218,22 +274,16 @@ def _prepare_single_image(
             source_format=source_format,
         )
 
-    page = ExtractedPage(
-        page_index=0,
-        page_number=1,
-        image_format=source_format,
-        width=width,
-        height=height,
-        image_bytes=out_bytes,
-        source_format=source_format,
-        render_dpi=None,
-    )
     return PageExtractionResult(
         status=PageExtractionStatus.SUCCESS,
         source_format=source_format,
-        page_count=1,
-        pages=[page],
-        message=f"Prepared single-page {source_format.value.upper()} image ({width}x{height}).",
+        page_count=len(extracted_pages),
+        pages=extracted_pages,
+        message=(
+            f"Prepared {len(extracted_pages)}-page {source_format.value.upper()} image."
+            if len(extracted_pages) > 1
+            else f"Prepared single-page {source_format.value.upper()} image ({extracted_pages[0].width}x{extracted_pages[0].height})."
+        ),
     )
 
 
@@ -299,10 +349,12 @@ def extract_document_pages(
             max_pixels=pixel_limit,
         )
 
+    page_limit = max_pdf_pages if max_pdf_pages is not None else settings.MAX_PDF_PAGES
     return _prepare_single_image(
         raw_bytes,
         validation.detected_format,
         max_width=width_limit,
         max_height=height_limit,
         max_pixels=pixel_limit,
+        max_pages=page_limit,
     )

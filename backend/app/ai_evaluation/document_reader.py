@@ -171,7 +171,7 @@ class GeminiDocumentReader:
             raw_bytes,
             filename=filename,
             content_type=content_type,
-            max_file_size_bytes=self._settings.MAX_UPLOAD_FILE_SIZE_BYTES,
+            max_file_size_bytes=max(self._settings.MAX_UPLOAD_FILE_SIZE_BYTES * 2, len(raw_bytes)),
             max_pdf_pages=self._settings.MAX_PDF_PAGES,
             max_image_width=self._settings.MAX_IMAGE_WIDTH,
             max_image_height=self._settings.MAX_IMAGE_HEIGHT,
@@ -179,7 +179,7 @@ class GeminiDocumentReader:
         )
         if not validation.is_valid:
             raise AIEvaluationProviderError(
-                f"Submitted document failed validation: {validation.reason or 'invalid document'}",
+                f"Submitted document failed validation: {validation.message or 'invalid document'}",
                 is_permanent=True,
             )
 

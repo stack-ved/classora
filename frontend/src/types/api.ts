@@ -1302,6 +1302,27 @@ export interface AIQuestionEvaluationItem {
   marking_reasoning: string;
   recommended_next_step: string;
   is_uncertain: boolean;
+  rubric_source?: 'teacher_rubric' | 'question_marks_and_instructions' | 'missing_criteria_needs_teacher_input';
+  uncertainty_reason?: string;
+  evaluation_state?: 'evaluated' | 'partially_evaluated' | 'requires_review';
+  sympy_checked?: boolean;
+  answer_correct?: boolean | null;
+  working_steps?: string[];
+  ocr_confidence?: number | null;
+  teacher_corrected_ocr?: boolean;
+}
+
+export interface TeacherOCRCorrectionPayload {
+  question_id: string;
+  corrected_question_text?: string | null;
+  corrected_student_answer: string;
+  corrected_working_steps: string[];
+  mark_as_unanswered?: boolean;
+}
+
+export interface AIReevaluationPayload {
+  ocr_corrections?: TeacherOCRCorrectionPayload[];
+  process_immediately?: boolean;
 }
 
 export interface AIEvaluationBundleResponse {

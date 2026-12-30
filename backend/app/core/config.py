@@ -1,9 +1,10 @@
 """Centralized, environment-based application configuration for NyayaMath AI."""
 
 import json
+import os
 from pathlib import Path
 from typing import Annotated, Any, Literal
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -307,6 +308,40 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     @model_validator(mode="after")
     def _apply_environment_rules(self) -> "Settings":
+        # Support Vercel's Supabase integration env vars (POSTGRES_URL / POSTGRES_URL_NON_POOLING)
+        if self.DATABASE_URL is None:
+            fallback_pg = (
+                os.environ.get("POSTGRES_URL")
+                or os.environ.get("POSTGRES_URL_NON_POOLING")
+                or ""
+            ).strip()
+            if fallback_pg:
+                parsed = urlparse(fallback_pg)
+                if parsed.scheme in ("postgresql", "postgres") and parsed.hostname:
+                    # Strip non-libpq query params added by Vercel/Prisma (e.g. supa, pgbouncer)
+                    filtered_qs = [
+                        (k, v)
+                        for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+                        if k.lower() not in {"supa", "pgbouncer", "connection_limit", "pool_timeout"}
+                    ]
+                    clean_url = urlunparse(parsed._replace(query=urlencode(filtered_qs)))
+                    self.DATABASE_URL = SecretStr(clean_url)
+
+        # Vercel serverless functions have a read-only filesystem outside /tmp
+        if os.environ.get("VERCEL"):
+            if self.DOCUMENT_STORAGE_PATH == "storage/documents":
+                self.DOCUMENT_STORAGE_PATH = "/tmp/classora_storage/documents"
+            if self.SQLITE_DB_PATH == "nyayamath.sqlite3":
+                self.SQLITE_DB_PATH = "/tmp/nyayamath.sqlite3"
+
+        # Ensure FRONTEND_BASE_URL origin is always permitted by CORS
+        if self.FRONTEND_BASE_URL:
+            parsed_fe = urlparse(self.FRONTEND_BASE_URL.strip())
+            if parsed_fe.scheme in ("http", "https") and parsed_fe.netloc:
+                fe_origin = f"{parsed_fe.scheme}://{parsed_fe.netloc}"
+                if fe_origin not in self.ALLOWED_ORIGINS and "*" not in self.ALLOWED_ORIGINS:
+                    self.ALLOWED_ORIGINS = [*self.ALLOWED_ORIGINS, fe_origin]
+
         if self.ENVIRONMENT == "production":
             if "DEBUG" in self.model_fields_set and self.DEBUG:
                 raise ValueError("DEBUG cannot be enabled in the production environment.")

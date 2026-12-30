@@ -77,7 +77,8 @@ import type {
 } from '../types/api';
 
 const rawBaseUrl =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || 'http://127.0.0.1:8000';
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
 
@@ -182,7 +183,7 @@ async function requestJson<T>(
     throw new ApiError(
       0,
       'network_error',
-      `Unable to reach Classora backend at ${API_BASE_URL}. Confirm the FastAPI server is running.`
+      `Unable to reach Classora backend at ${API_BASE_URL || window.location.origin}. Confirm the FastAPI server is running.`
     );
   }
 
@@ -288,14 +289,21 @@ export const apiClient = {
       }
     ),
 
-  // Submissions
+  // Submissions (PDF, single image, or ordered multiple images)
   submitAssignmentDocument: (
     actor: DemoActor,
     assignmentId: string,
-    file: File
+    fileOrFiles: File | File[]
   ) => {
     const formData = new FormData();
-    formData.append('file', file);
+    const list = Array.isArray(fileOrFiles) ? fileOrFiles : [fileOrFiles];
+    if (list.length === 1 && list[0]) {
+      formData.append('file', list[0]);
+    } else {
+      for (const f of list) {
+        formData.append('files', f);
+      }
+    }
     return requestJson<SubmissionUploadResponse>(
       `/api/v1/assignments/${encodeURIComponent(assignmentId)}/submissions`,
       {
@@ -396,6 +404,30 @@ export const apiClient = {
 
     const blob = await response.blob();
     const contentType = response.headers.get('content-type') || blob.type || 'application/octet-stream';
+    return { blob, contentType };
+  },
+
+  async fetchSubmissionPageImage(
+    actor: DemoActor,
+    submissionId: string,
+    pageNumber: number
+  ): Promise<{ blob: Blob; contentType: string }> {
+    const path = `/api/v1/submissions/${encodeURIComponent(submissionId)}/pages/${pageNumber}`;
+    let response: Response;
+    try {
+      const { headers } = await buildHeaders(actor);
+      response = await fetch(`${API_BASE_URL}${path}`, {
+        method: 'GET',
+        headers,
+      });
+    } catch {
+      throw new ApiError(0, 'network_error', `Unable to load page ${pageNumber} preview.`);
+    }
+    if (!response.ok) {
+      throw await parseErrorResponse(response);
+    }
+    const blob = await response.blob();
+    const contentType = response.headers.get('content-type') || blob.type || 'image/png';
     return { blob, contentType };
   },
 
@@ -1097,10 +1129,27 @@ export const apiClient = {
       { method: 'PUT', actor, body: payload }
     ),
 
-  requestAIReevaluation: (actor: DemoActor, submissionId: string) =>
-    requestJson<{ job: AIEvaluationBundleResponse['job'] }>(
+  requestAIReevaluation: (
+    actor: DemoActor,
+    submissionId: string,
+    payload?: {
+      ocr_corrections?: {
+        question_id: string;
+        corrected_question_text?: string | null;
+        corrected_student_answer: string;
+        corrected_working_steps: string[];
+        mark_as_unanswered?: boolean;
+      }[];
+      process_immediately?: boolean;
+    }
+  ) =>
+    requestJson<{
+      job: AIEvaluationBundleResponse['job'];
+      processed?: boolean;
+      bundle?: AIEvaluationBundleResponse | null;
+    }>(
       `/api/v1/ai-evaluation/teacher/submissions/${encodeURIComponent(submissionId)}/reevaluate`,
-      { method: 'POST', actor }
+      { method: 'POST', actor, ...(payload ? { body: payload } : {}) }
     ),
 
   getTeacherClassReport: (actor: DemoActor, assignmentId: string) =>

@@ -18,12 +18,17 @@ from app.core.config import BACKEND_ROOT, Settings
 from app.document_processing.models import DocumentFormat
 from app.persistence.database import PersistenceError, RecordNotFoundError
 
-_STORAGE_KEY_PATTERN = re.compile(r"^[0-9a-f]{32}\.(pdf|png|jpg)$")
+_STORAGE_KEY_PATTERN = re.compile(r"^[0-9a-f]{32}\.(pdf|png|jpg|webp|bmp|tiff|gif|heic)$")
 
 _FORMAT_EXTENSIONS: dict[DocumentFormat, str] = {
     DocumentFormat.PDF: "pdf",
     DocumentFormat.PNG: "png",
     DocumentFormat.JPEG: "jpg",
+    DocumentFormat.WEBP: "webp",
+    DocumentFormat.BMP: "bmp",
+    DocumentFormat.TIFF: "tiff",
+    DocumentFormat.GIF: "gif",
+    DocumentFormat.HEIC: "heic",
 }
 
 

@@ -148,8 +148,11 @@ export default function CreateAssignmentPage(): React.ReactElement {
       const res = await apiClient.extractAssignmentQuestionsFromPdf(actor, selectedFile);
       setExtraction(res);
       if (!title.trim()) {
-        const stem = res.filename.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
-        setTitle(stem || 'PDF Mathematics Assignment');
+        const stem = res.filename
+          .replace(/\.(pdf|png|jpe?g|webp|bmp|tiff?|gif)$/i, '')
+          .replace(/[_-]+/g, ' ')
+          .trim();
+        setTitle(stem || 'Mathematics Assignment');
       }
       // Pre-fill instructions from extracted document context when available
       const ctxInstr = [
@@ -482,17 +485,17 @@ export default function CreateAssignmentPage(): React.ReactElement {
 
       {mode === 'pdf' && (
         <Card
-          title="Step 1: Upload Assignment Question PDF"
-          subtitle="Supports single-page and multi-page PDFs (embedded text or scanned pages)."
+          title="Step 1: Upload Assignment Question Paper (PDF or Image)"
+          subtitle="Supports single-page or multi-page PDFs and clear question-paper photos (JPG, JPEG, PNG, WEBP, BMP, TIFF, GIF)."
         >
           <div className="nm-input-group">
             <label className="nm-input__label" htmlFor="assignment-pdf-file">
-              Question Paper PDF
+              Question Paper (PDF or Image)
             </label>
             <input
               id="assignment-pdf-file"
               type="file"
-              accept=".pdf,application/pdf"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.gif,application/pdf,image/*"
               className="nm-input__field"
               onChange={(e) => {
                 setSelectedFile(e.target.files?.[0] ?? null);
@@ -514,12 +517,12 @@ export default function CreateAssignmentPage(): React.ReactElement {
               disabled={!selectedFile || extracting}
               onClick={() => void handleExtractPdf()}
             >
-              {extracting ? 'Analyzing Question Paper...' : 'Extract Questions from PDF'}
+              {extracting ? 'Analyzing Question Paper...' : 'Extract Questions from Document'}
             </Button>
             {extraction && (
               <>
                 <Badge variant="success">
-                  Original PDF preserved ({extraction.page_count} page
+                  Original file preserved ({extraction.page_count} page
                   {extraction.page_count === 1 ? '' : 's'})
                 </Badge>
                 <Badge variant="neutral">

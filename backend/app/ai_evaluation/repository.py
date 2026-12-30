@@ -20,6 +20,8 @@ from app.ai_evaluation.models import (
     DocumentExtractionOutput,
     PersonalizedFeedbackOutput,
     QuestionEvaluationOutput,
+    RubricSource,
+    TeacherOCRCorrectionItem,
     TeacherQuestionOverride,
     TeacherReviewStatus,
 )
@@ -51,6 +53,7 @@ class AIEvaluationRepository:
         model_name: str,
         actor_id: str,
         allow_reevaluation: bool = False,
+        ocr_corrections: list[TeacherOCRCorrectionItem] | None = None,
         now: datetime | None = None,
     ) -> dict[str, Any]:
         """Enqueue a persistent AI evaluation job while preventing duplicate active jobs."""
@@ -78,15 +81,31 @@ class AIEvaluationRepository:
             else:
                 next_attempt = 1
 
+            initial_extraction_json: str | None = None
+            if ocr_corrections:
+                base_ext = (
+                    parse_db_json(latest["extraction_json"])
+                    if latest is not None and latest["extraction_json"]
+                    else None
+                )
+                initial_extraction_json = json.dumps(
+                    {
+                        "pending_teacher_ocr_corrections": [
+                            c.model_dump() for c in ocr_corrections
+                        ],
+                        "base_extraction": base_ext,
+                    }
+                )
+
             job_id = f"aijob_{uuid4().hex[:12]}"
             conn.execute(
                 """
                 INSERT INTO ai_evaluation_jobs (
                     job_id, submission_id, assignment_id, student_actor_id,
                     student_profile_id, teacher_id, classroom_id, subject,
-                    attempt_number, status, model_name, is_permanent_failure,
-                    retry_count, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    attempt_number, status, model_name, extraction_json,
+                    is_permanent_failure, retry_count, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """,
                 (
                     job_id,
@@ -100,6 +119,7 @@ class AIEvaluationRepository:
                     next_attempt,
                     AIEvaluationJobStatus.QUEUED.value,
                     model_name,
+                    initial_extraction_json,
                     conn.bool_param(False),
                     ts_iso,
                     ts_iso,
@@ -111,9 +131,27 @@ class AIEvaluationRepository:
                 submission_id=submission_id,
                 actor_id=actor_id,
                 action="ai_job_reevaluation_queued" if next_attempt > 1 else "ai_job_queued",
-                details={"attempt_number": next_attempt, "model_name": model_name},
+                details={
+                    "attempt_number": next_attempt,
+                    "model_name": model_name,
+                    "has_teacher_ocr_corrections": bool(ocr_corrections),
+                    "corrected_question_ids": [c.question_id for c in (ocr_corrections or [])],
+                },
                 now_iso=ts_iso,
             )
+            if ocr_corrections:
+                self._audit_in_conn(
+                    conn,
+                    job_id=job_id,
+                    submission_id=submission_id,
+                    actor_id=actor_id,
+                    action="teacher_ocr_corrections_submitted",
+                    details={
+                        "correction_count": len(ocr_corrections),
+                        "question_ids": [c.question_id for c in ocr_corrections],
+                    },
+                    now_iso=ts_iso,
+                )
             row = conn.execute(
                 "SELECT * FROM ai_evaluation_jobs WHERE job_id = ?", (job_id,)
             ).fetchone()
@@ -327,6 +365,15 @@ class AIEvaluationRepository:
                 ),
             )
 
+            extraction_payload = extraction.model_dump()
+            extraction_payload["question_evaluation_meta"] = {
+                qe.question_id: {
+                    "rubric_source": qe.rubric_source.value,
+                    "uncertainty_reason": qe.uncertainty_reason,
+                }
+                for qe in question_evaluations
+            }
+
             conn.execute(
                 """
                 UPDATE ai_evaluation_jobs
@@ -339,7 +386,7 @@ class AIEvaluationRepository:
                 """,
                 (
                     final_status,
-                    json.dumps(extraction.model_dump()),
+                    json.dumps(extraction_payload),
                     ts_iso,
                     ts_iso,
                     job_id,
@@ -587,12 +634,48 @@ class AIEvaluationRepository:
         extraction = parse_db_json(job_dict.pop("extraction_json", None))
         job_dict["is_permanent_failure"] = parse_db_bool(job_dict["is_permanent_failure"])
 
+        q_meta_map: dict[str, Any] = (
+            extraction.get("question_evaluation_meta") or {}
+            if isinstance(extraction, dict)
+            else {}
+        )
+        matched_by_qid: dict[str, dict[str, Any]] = {}
+        if isinstance(extraction, dict):
+            for item in extraction.get("matched_answers") or []:
+                if isinstance(item, dict) and item.get("question_id"):
+                    matched_by_qid[str(item["question_id"])] = item
+
         ai_questions = []
         for q in q_rows:
             qd = dict(q)
             qd["math_verified"] = parse_db_bool(qd["math_verified"])
             qd["is_uncertain"] = parse_db_bool(qd["is_uncertain"])
             qd["mistake_diagnosis"] = parse_db_json(qd.pop("mistake_diagnosis_json", None))
+
+            meta = q_meta_map.get(qd["question_id"]) or {}
+            matched = matched_by_qid.get(qd["question_id"]) or {}
+
+            qd["rubric_source"] = meta.get(
+                "rubric_source", RubricSource.QUESTION_MARKS_AND_INSTRUCTIONS.value
+            )
+            qd["uncertainty_reason"] = meta.get("uncertainty_reason", "")
+            if qd["is_uncertain"] or qd["status"] in ("unreadable", "needs_review"):
+                qd["evaluation_state"] = "requires_review"
+            elif qd["status"] == "partially_correct":
+                qd["evaluation_state"] = "partially_evaluated"
+            else:
+                qd["evaluation_state"] = "evaluated"
+
+            # Explicit separation between deterministic SymPy check and answer correctness
+            qd["sympy_checked"] = qd["math_verified"]
+            qd["answer_correct"] = (
+                True
+                if qd["status"] == "correct"
+                else (False if qd["status"] == "incorrect" else None)
+            )
+            qd["working_steps"] = list(matched.get("working_steps") or [])
+            qd["ocr_confidence"] = matched.get("confidence")
+            qd["teacher_corrected_ocr"] = bool(matched.get("teacher_corrected", False))
             ai_questions.append(qd)
 
         feedback_dict = None

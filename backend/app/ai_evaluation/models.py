@@ -37,6 +37,29 @@ class TeacherReviewStatus(str, Enum):
     PUBLISHED = "published"
 
 
+class RubricSource(str, Enum):
+    TEACHER_RUBRIC = "teacher_rubric"
+    QUESTION_MARKS_AND_INSTRUCTIONS = "question_marks_and_instructions"
+    MISSING_CRITERIA_NEEDS_TEACHER_INPUT = "missing_criteria_needs_teacher_input"
+
+
+class TeacherOCRCorrectionItem(NyayaBaseSchema):
+    """Teacher-submitted correction for an OCR-extracted question or student answer."""
+
+    question_id: str = Field(min_length=1, max_length=128)
+    corrected_question_text: str | None = Field(default=None, max_length=4000)
+    corrected_student_answer: str = Field(default="", max_length=8000)
+    corrected_working_steps: list[str] = Field(default_factory=list)
+    mark_as_unanswered: bool = False
+
+
+class AIReevaluationRequest(NyayaBaseSchema):
+    """Optional payload when a teacher requests AI re-evaluation (with or without OCR edits)."""
+
+    ocr_corrections: list[TeacherOCRCorrectionItem] = Field(default_factory=list)
+    process_immediately: bool = False
+
+
 class ExtractedAnswerItem(NyayaBaseSchema):
     question_id: str = Field(min_length=1, max_length=128)
     question_number: str = Field(min_length=1, max_length=32)
@@ -47,6 +70,8 @@ class ExtractedAnswerItem(NyayaBaseSchema):
     is_unreadable: bool = False
     unreadable_notes: str = Field(default="", max_length=500)
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    teacher_corrected: bool = False
+    corrected_question_text: str | None = Field(default=None, max_length=4000)
 
 
 class DocumentExtractionOutput(NyayaBaseSchema):
@@ -56,6 +81,8 @@ class DocumentExtractionOutput(NyayaBaseSchema):
     matched_answers: list[ExtractedAnswerItem] = Field(default_factory=list)
     unmatched_notes: list[str] = Field(default_factory=list)
     has_unreadable_sections: bool = False
+    teacher_ocr_corrections: list[dict[str, Any]] = Field(default_factory=list)
+    question_evaluation_meta: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 
 class MistakeDiagnosis(NyayaBaseSchema):
@@ -73,6 +100,15 @@ class MistakeDiagnosis(NyayaBaseSchema):
 
 
 class QuestionEvaluationOutput(NyayaBaseSchema):
+    """Per-question AI evaluation output.
+
+    NOTE on `math_verified`:
+    `math_verified=True` means Classora's deterministic SymPy engine completed an
+    independent mathematical check (equivalence or step verification). It does NOT
+    mean the student's answer is correct — check `status == QuestionEvalStatus.CORRECT`
+    for answer correctness.
+    """
+
     question_id: str = Field(min_length=1, max_length=128)
     question_number: str = Field(min_length=1, max_length=32)
     question_text: str = Field(min_length=1, max_length=4000)
@@ -80,13 +116,18 @@ class QuestionEvaluationOutput(NyayaBaseSchema):
     status: QuestionEvalStatus
     suggested_marks: float = Field(ge=0.0)
     max_marks: float = Field(gt=0.0)
-    math_verified: bool = False
+    math_verified: bool = Field(
+        default=False,
+        description="True when SymPy completed a deterministic check (distinct from answer correctness).",
+    )
     math_verification_notes: str = Field(default="", max_length=1000)
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     mistake_diagnosis: MistakeDiagnosis | None = None
     marking_reasoning: str = Field(default="", max_length=2000)
     recommended_next_step: str = Field(default="", max_length=1000)
     is_uncertain: bool = False
+    rubric_source: RubricSource = RubricSource.QUESTION_MARKS_AND_INSTRUCTIONS
+    uncertainty_reason: str = Field(default="", max_length=1000)
 
     @model_validator(mode="after")
     def _enforce_marks_bounds(self) -> "QuestionEvaluationOutput":

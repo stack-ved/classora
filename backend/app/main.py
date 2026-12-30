@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 import logging
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -73,10 +74,13 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
                 # Never log DATABASE_URL or credentials; readiness reports database unavailable.
                 logger.warning("PostgreSQL pool initialization deferred or unavailable at startup.")
 
+        is_serverless = bool(os.environ.get("VERCEL"))
+
         scheduler_task: asyncio.Task[None] | None = None
         if (
             app_settings.REMINDER_SCHEDULER_ENABLED
             and app_settings.ENVIRONMENT != "testing"
+            and not is_serverless
         ):
             db_for_sched: DatabaseManager | None = getattr(application.state, "db_manager", None)
             if db_for_sched is None:
@@ -109,6 +113,7 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
         if (
             app_settings.ENABLE_AI_EVALUATION_ENGINE
             and app_settings.ENVIRONMENT != "testing"
+            and not is_serverless
         ):
             db_for_ai: DatabaseManager | None = getattr(application.state, "db_manager", None)
             if db_for_ai is None:

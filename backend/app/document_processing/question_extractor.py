@@ -360,47 +360,41 @@ def extract_questions_from_pdf(
             manual_fallback_required=True,
         )
 
-    if validation.detected_format != DocumentFormat.PDF:
-        return PDFQuestionExtractionResult(
-            status=PDFQuestionExtractionStatus.INVALID_DOCUMENT,
-            filename=filename,
-            file_size_bytes=validation.file_size_bytes,
-            page_count=0,
-            error_code="pdf_required",
-            message="Only PDF documents are accepted for assignment question extraction.",
-            manual_fallback_required=True,
-        )
-
     page_texts: dict[int, tuple[Literal["pdf_text", "ocr"], str]] = {}
     scanned_pages: list[int] = []
     warnings: list[str] = []
-    page_count = validation.page_count or 0
+    page_count = validation.page_count or 1
 
-    doc = None
-    try:
-        doc = pymupdf.open(stream=content, filetype="pdf")
-        page_count = len(doc)
-        for idx in range(page_count):
-            page_num = idx + 1
-            raw_text = (doc.load_page(idx).get_text("text") or "").strip()
-            non_ws = re.sub(r"\s+", "", raw_text)
-            if len(non_ws) >= _MIN_EMBEDDED_TEXT_CHARS:
-                page_texts[page_num] = ("pdf_text", raw_text)
-            else:
-                scanned_pages.append(page_num)
-    except Exception:
-        return PDFQuestionExtractionResult(
-            status=PDFQuestionExtractionStatus.INVALID_DOCUMENT,
-            filename=filename,
-            file_size_bytes=validation.file_size_bytes,
-            page_count=0,
-            error_code="pdf_read_failed",
-            message="Unable to read PDF pages for question extraction.",
-            manual_fallback_required=True,
-        )
-    finally:
-        if doc is not None:
-            doc.close()
+    if validation.detected_format == DocumentFormat.PDF:
+        doc = None
+        try:
+            doc = pymupdf.open(stream=content, filetype="pdf")
+            page_count = len(doc)
+            for idx in range(page_count):
+                page_num = idx + 1
+                raw_text = (doc.load_page(idx).get_text("text") or "").strip()
+                non_ws = re.sub(r"\s+", "", raw_text)
+                if len(non_ws) >= _MIN_EMBEDDED_TEXT_CHARS:
+                    page_texts[page_num] = ("pdf_text", raw_text)
+                else:
+                    scanned_pages.append(page_num)
+        except Exception:
+            return PDFQuestionExtractionResult(
+                status=PDFQuestionExtractionStatus.INVALID_DOCUMENT,
+                filename=filename,
+                file_size_bytes=validation.file_size_bytes,
+                page_count=0,
+                error_code="pdf_read_failed",
+                message="Unable to read PDF pages for question extraction.",
+                manual_fallback_required=True,
+            )
+        finally:
+            if doc is not None:
+                doc.close()
+    else:
+        # Image upload (PNG, JPG, JPEG, WEBP, BMP, TIFF, GIF): extract text via OCR pipeline
+        page_count = validation.page_count or 1
+        scanned_pages = list(range(1, page_count + 1))
 
     used_ocr_pages: list[int] = []
     manual_fallback_required = False

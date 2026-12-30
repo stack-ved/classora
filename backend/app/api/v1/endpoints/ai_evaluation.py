@@ -16,7 +16,11 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.ai_evaluation.class_analytics import ClassPerformanceAnalyticsService
-from app.ai_evaluation.models import TeacherReviewStatus, TeacherReviewUpdateRequest
+from app.ai_evaluation.models import (
+    AIReevaluationRequest,
+    TeacherReviewStatus,
+    TeacherReviewUpdateRequest,
+)
 from app.ai_evaluation.repository import AIEvaluationRepository
 from app.ai_evaluation.worker import AIEvaluationWorker
 from app.api.dependencies import (
@@ -175,12 +179,14 @@ def submit_teacher_ai_review(
 
 @router.post(
     "/teacher/submissions/{submission_id}/reevaluate",
-    summary="Request AI Re-Evaluation for a Submission (Teacher Only)",
+    summary="Request AI Re-Evaluation (Optionally with Teacher OCR Corrections) (Teacher Only)",
 )
 def request_ai_reevaluation(
     submission_id: str,
+    payload: AIReevaluationRequest | None = None,
     teacher: ActorContext = Depends(require_teacher),
     db: DatabaseManager = Depends(get_db_manager),
+    storage: LocalDocumentStorage = Depends(get_document_storage),
     settings: Settings = Depends(get_app_settings),
 ) -> dict[str, Any]:
     _ensure_enabled(settings)
@@ -193,6 +199,7 @@ def request_ai_reevaluation(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only the owning teacher may request AI re-evaluation.",
         )
+    ocr_corrections = payload.ocr_corrections if payload is not None else None
     job = AIEvaluationRepository(db).enqueue_job(
         submission_id=submission_id,
         assignment_id=assignment.assignment_id,
@@ -204,7 +211,15 @@ def request_ai_reevaluation(
         model_name=settings.AI_EVALUATION_MODEL,
         actor_id=teacher.actor_id,
         allow_reevaluation=True,
+        ocr_corrections=ocr_corrections,
     )
+    if payload is not None and payload.process_immediately:
+        bundle = AIEvaluationWorker(db, storage, settings).process_one_job()
+        return {
+            "job": bundle["job"] if bundle else job,
+            "processed": bundle is not None,
+            "bundle": bundle,
+        }
     return {"job": job}
 
 

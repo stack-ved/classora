@@ -92,7 +92,17 @@ async def extract_assignment_questions_from_pdf(
             detail=extraction.message,
         )
 
-    storage_key = storage.store(raw_bytes, DocumentFormat.PDF)
+    from app.document_processing import validate_document as _validate_doc
+
+    val = _validate_doc(
+        raw_bytes,
+        filename=safe_name[:255],
+        content_type=file.content_type,
+        max_file_size_bytes=app_settings.MAX_UPLOAD_FILE_SIZE_BYTES,
+        max_pdf_pages=app_settings.MAX_PDF_PAGES,
+    )
+    stored_format = val.detected_format or DocumentFormat.PDF
+    storage_key = storage.store(raw_bytes, stored_format)
     return AssignmentPDFExtractionResponse(
         status=extraction.status,
         filename=extraction.filename,
@@ -300,11 +310,23 @@ def download_assignment_source_document(
             detail="No source PDF is attached to this assignment.",
         )
     content = storage.retrieve(storage_key)
+    ext = Path(storage_key).suffix.lower()
+    ext_to_mime = {
+        ".pdf": "application/pdf",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".webp": "image/webp",
+        ".bmp": "image/bmp",
+        ".tiff": "image/tiff",
+        ".gif": "image/gif",
+        ".heic": "image/heic",
+    }
+    media_type = ext_to_mime.get(ext, "application/pdf")
     return Response(
         content=content,
-        media_type="application/pdf",
+        media_type=media_type,
         headers={
-            "Content-Disposition": f'inline; filename="{assignment_id}_source.pdf"',
+            "Content-Disposition": f'inline; filename="{assignment_id}_source{ext or ".pdf"}"',
             "X-Content-Type-Options": "nosniff",
         },
     )

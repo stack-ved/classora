@@ -255,6 +255,9 @@ export default function TeacherReviewWorkspacePage(): React.ReactElement | null 
         </div>
         <div className="nm-actions">
           <SubmissionStatusBadge status={sub.status} />
+          <Link to={`/teacher/ai-review/${sub.submission_id}`}>
+            <Button variant="primary" size="sm">Per-Question Smart Review</Button>
+          </Link>
           <Link to="/teacher">
             <Button variant="secondary" size="sm">Back to Workbench</Button>
           </Link>
@@ -319,8 +322,8 @@ export default function TeacherReviewWorkspacePage(): React.ReactElement | null 
               <div style={{ marginTop: 'var(--space-3)' }}>
                 <InfoBanner
                   tone="warning"
-                  title="Uncertain OCR / Mathematical Items Requiring Review"
-                  message={evidence.uncertain_items.join(' • ')}
+                  title="Per-Question Review Notices"
+                  message={`${evidence.uncertain_items.join(' • ')} Open Per-Question Smart Review to inspect readable questions independently, edit OCR text, and re-evaluate.`}
                 />
               </div>
             )}

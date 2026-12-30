@@ -28,11 +28,22 @@ ImageFile.LOAD_TRUNCATED_IMAGES = False
 _PDF_SIGNATURE = b"%PDF-"
 _PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 _JPEG_SIGNATURE = b"\xff\xd8\xff"
+_BMP_SIGNATURE = b"BM"
+_TIFF_LE_SIGNATURE = b"II*\x00"
+_TIFF_BE_SIGNATURE = b"MM\x00*"
+_GIF87_SIGNATURE = b"GIF87a"
+_GIF89_SIGNATURE = b"GIF89a"
+_HEIC_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1"}
 
 _FORMAT_TO_MIME: dict[DocumentFormat, str] = {
     DocumentFormat.PDF: "application/pdf",
     DocumentFormat.PNG: "image/png",
     DocumentFormat.JPEG: "image/jpeg",
+    DocumentFormat.WEBP: "image/webp",
+    DocumentFormat.BMP: "image/bmp",
+    DocumentFormat.TIFF: "image/tiff",
+    DocumentFormat.GIF: "image/gif",
+    DocumentFormat.HEIC: "image/heic",
 }
 
 _EXTENSION_TO_FORMAT: dict[str, DocumentFormat] = {
@@ -40,18 +51,54 @@ _EXTENSION_TO_FORMAT: dict[str, DocumentFormat] = {
     ".png": DocumentFormat.PNG,
     ".jpg": DocumentFormat.JPEG,
     ".jpeg": DocumentFormat.JPEG,
+    ".webp": DocumentFormat.WEBP,
+    ".bmp": DocumentFormat.BMP,
+    ".tif": DocumentFormat.TIFF,
+    ".tiff": DocumentFormat.TIFF,
+    ".gif": DocumentFormat.GIF,
+    ".heic": DocumentFormat.HEIC,
+    ".heif": DocumentFormat.HEIC,
 }
 
 _MIME_TO_FORMAT: dict[str, DocumentFormat] = {
     "application/pdf": DocumentFormat.PDF,
     "image/png": DocumentFormat.PNG,
     "image/jpeg": DocumentFormat.JPEG,
+    "image/jpg": DocumentFormat.JPEG,
+    "image/webp": DocumentFormat.WEBP,
+    "image/bmp": DocumentFormat.BMP,
+    "image/x-ms-bmp": DocumentFormat.BMP,
+    "image/tiff": DocumentFormat.TIFF,
+    "image/tif": DocumentFormat.TIFF,
+    "image/gif": DocumentFormat.GIF,
+    "image/heic": DocumentFormat.HEIC,
+    "image/heif": DocumentFormat.HEIC,
 }
 
 _PILLOW_FORMAT_TO_DOCUMENT_FORMAT: dict[str, DocumentFormat] = {
     "PNG": DocumentFormat.PNG,
     "JPEG": DocumentFormat.JPEG,
+    "WEBP": DocumentFormat.WEBP,
+    "BMP": DocumentFormat.BMP,
+    "TIFF": DocumentFormat.TIFF,
+    "GIF": DocumentFormat.GIF,
+    "HEIF": DocumentFormat.HEIC,
+    "HEIC": DocumentFormat.HEIC,
 }
+
+
+def _register_optional_heif() -> bool:
+    """Register pillow-heif opener if available without requiring it as a hard dependency."""
+    try:
+        import pillow_heif  # type: ignore[import-not-found]
+
+        pillow_heif.register_heif_opener()
+        return True
+    except Exception:
+        return False
+
+
+_HEIF_AVAILABLE = _register_optional_heif()
 
 
 def _reject(
@@ -74,6 +121,16 @@ def _detect_signature(content: bytes) -> DocumentFormat | None:
         return DocumentFormat.PNG
     if content.startswith(_JPEG_SIGNATURE):
         return DocumentFormat.JPEG
+    if len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP":
+        return DocumentFormat.WEBP
+    if content.startswith(_BMP_SIGNATURE):
+        return DocumentFormat.BMP
+    if content.startswith(_TIFF_LE_SIGNATURE) or content.startswith(_TIFF_BE_SIGNATURE):
+        return DocumentFormat.TIFF
+    if content.startswith(_GIF87_SIGNATURE) or content.startswith(_GIF89_SIGNATURE):
+        return DocumentFormat.GIF
+    if len(content) >= 12 and content[4:8] == b"ftyp" and content[8:12] in _HEIC_BRANDS:
+        return DocumentFormat.HEIC
     return None
 
 
@@ -154,6 +211,13 @@ def _validate_image_bytes(
 ) -> DocumentValidationResult:
     size = len(content)
 
+    if expected_format == DocumentFormat.HEIC and not _HEIF_AVAILABLE:
+        return _reject(
+            size,
+            DocumentValidationErrorCode.UNSUPPORTED_FORMAT,
+            "HEIC/HEIF conversion is not enabled on this server. Please upload JPG, PNG, WEBP, or PDF.",
+        )
+
     # Pass 1: inspect header, format, dimensions, and verify structural integrity
     try:
         with Image.open(io.BytesIO(content)) as img:
@@ -163,7 +227,7 @@ def _validate_image_bytes(
                 return _reject(
                     size,
                     DocumentValidationErrorCode.CORRUPT_IMAGE,
-                    "Image content does not match a valid supported PNG or JPEG structure.",
+                    "Image content does not match a valid supported image structure.",
                 )
 
             width, height = img.size
@@ -273,7 +337,7 @@ def validate_document(
         return _reject(
             size,
             DocumentValidationErrorCode.UNSUPPORTED_FORMAT,
-            "Unsupported file format. Only PDF, PNG, and JPEG files are accepted.",
+            "Unsupported file format. Accepted formats: PDF, PNG, JPG, JPEG, WEBP, BMP, TIFF, GIF.",
         )
 
     # Validate filename extension if supplied
@@ -289,7 +353,7 @@ def validate_document(
             return _reject(
                 size,
                 DocumentValidationErrorCode.UNSUPPORTED_FORMAT,
-                "Unsupported file extension. Allowed extensions: .pdf, .png, .jpg, .jpeg.",
+                "Unsupported file extension. Allowed: .pdf, .png, .jpg, .jpeg, .webp, .bmp, .tif, .tiff, .gif, .heic, .heif.",
             )
         if _EXTENSION_TO_FORMAT[suffix] != detected_format:
             return _reject(
@@ -311,7 +375,7 @@ def validate_document(
             return _reject(
                 size,
                 DocumentValidationErrorCode.UNSUPPORTED_FORMAT,
-                "Unsupported MIME type. Allowed types: application/pdf, image/png, image/jpeg.",
+                "Unsupported MIME type. Allowed: PDF and standard image formats (PNG, JPEG, WEBP, BMP, TIFF, GIF).",
             )
         if _MIME_TO_FORMAT[normalized_mime] != detected_format:
             return _reject(

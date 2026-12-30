@@ -14,6 +14,11 @@ from app.ai_evaluation.document_reader import (
     GeminiDocumentReader,
 )
 from app.ai_evaluation.math_evaluator import MathematicsAIEvaluator
+from app.ai_evaluation.models import (
+    DocumentExtractionOutput,
+    ExtractedAnswerItem,
+    TeacherOCRCorrectionItem,
+)
 from app.ai_evaluation.repository import AIEvaluationRepository
 from app.ai_evaluation.subject_interface import SubjectRegistry
 from app.core.config import Settings
@@ -23,6 +28,7 @@ from app.persistence import (
     LocalDocumentStorage,
     SubmissionRepository,
 )
+from app.persistence.database import parse_db_json
 
 logger = logging.getLogger("classora.ai_evaluation.worker")
 
@@ -92,12 +98,95 @@ class AIEvaluationWorker:
                 return self._repo.get_latest_bundle_for_submission(sub_id)
 
             raw_bytes = self._storage.retrieve(storage_key)
-            extraction = self._reader.read_and_match(
-                raw_bytes=raw_bytes,
-                filename=submission.document_metadata.filename,
-                content_type=submission.document_metadata.mime_type,
-                assignment=assignment,
+
+            pending_payload = parse_db_json(job.get("extraction_json"))
+            pending_corrections_raw = (
+                pending_payload.get("pending_teacher_ocr_corrections")
+                if isinstance(pending_payload, dict)
+                else None
             )
+            base_extraction_raw = (
+                pending_payload.get("base_extraction")
+                if isinstance(pending_payload, dict)
+                else None
+            )
+
+            extraction: DocumentExtractionOutput | None = None
+            if pending_corrections_raw and isinstance(base_extraction_raw, dict):
+                try:
+                    extraction = DocumentExtractionOutput.model_validate(base_extraction_raw)
+                except Exception:
+                    extraction = None
+
+            if extraction is None:
+                extraction = self._reader.read_and_match(
+                    raw_bytes=raw_bytes,
+                    filename=submission.document_metadata.filename,
+                    content_type=submission.document_metadata.mime_type,
+                    assignment=assignment,
+                )
+
+            if pending_corrections_raw:
+                corrections = [
+                    TeacherOCRCorrectionItem.model_validate(c)
+                    for c in pending_corrections_raw
+                ]
+                corr_by_qid = {c.question_id: c for c in corrections}
+                updated_answers: list[ExtractedAnswerItem] = []
+                seen_qids: set[str] = set()
+                for item in extraction.matched_answers:
+                    seen_qids.add(item.question_id)
+                    corr = corr_by_qid.get(item.question_id)
+                    if corr is None:
+                        updated_answers.append(item)
+                    else:
+                        updated_answers.append(
+                            item.model_copy(
+                                update={
+                                    "extracted_answer": (
+                                        "" if corr.mark_as_unanswered else corr.corrected_student_answer
+                                    ),
+                                    "working_steps": (
+                                        [] if corr.mark_as_unanswered else corr.corrected_working_steps
+                                    ),
+                                    "is_unanswered": corr.mark_as_unanswered,
+                                    "is_unreadable": False,
+                                    "unreadable_notes": "",
+                                    "confidence": 1.0,
+                                    "teacher_corrected": True,
+                                    "corrected_question_text": corr.corrected_question_text,
+                                }
+                            )
+                        )
+                for idx, q in enumerate(assignment.questions):
+                    if q.question_id not in seen_qids and q.question_id in corr_by_qid:
+                        corr = corr_by_qid[q.question_id]
+                        updated_answers.append(
+                            ExtractedAnswerItem(
+                                question_id=q.question_id,
+                                question_number=str(idx + 1),
+                                page_numbers=[],
+                                extracted_answer=(
+                                    "" if corr.mark_as_unanswered else corr.corrected_student_answer
+                                ),
+                                working_steps=(
+                                    [] if corr.mark_as_unanswered else corr.corrected_working_steps
+                                ),
+                                is_unanswered=corr.mark_as_unanswered,
+                                is_unreadable=False,
+                                unreadable_notes="",
+                                confidence=1.0,
+                                teacher_corrected=True,
+                                corrected_question_text=corr.corrected_question_text,
+                            )
+                        )
+                extraction = extraction.model_copy(
+                    update={
+                        "matched_answers": updated_answers,
+                        "has_unreadable_sections": any(a.is_unreadable for a in updated_answers),
+                        "teacher_ocr_corrections": [c.model_dump() for c in corrections],
+                    }
+                )
 
             evaluator = self._registry.get(assignment.subject)
             if evaluator is None:

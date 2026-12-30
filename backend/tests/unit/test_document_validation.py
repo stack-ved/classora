@@ -79,7 +79,7 @@ def test_valid_pdf_png_and_jpeg() -> None:
 
 
 def test_empty_file_and_unsupported_formats() -> None:
-    """4, 5: Empty files and unsupported formats (text, GIF, script) are rejected cleanly."""
+    """4, 5: Empty files and unsupported formats (text, executable, script) are rejected cleanly."""
     res_empty = validate_document(b"", filename="empty.pdf", content_type="application/pdf")
     assert res_empty.is_valid is False
     assert res_empty.error_code == DocumentValidationErrorCode.EMPTY_FILE
@@ -89,10 +89,15 @@ def test_empty_file_and_unsupported_formats() -> None:
     assert res_txt.is_valid is False
     assert res_txt.error_code == DocumentValidationErrorCode.UNSUPPORTED_FORMAT
 
+    res_exe = validate_document(b"MZ\x90\x00fake_pe_binary", filename="payload.exe")
+    assert res_exe.is_valid is False
+    assert res_exe.error_code == DocumentValidationErrorCode.UNSUPPORTED_FORMAT
+
+    # GIF (static frame) is now explicitly supported
     gif_bytes = _make_image_bytes("GIF", (50, 50))
-    res_gif = validate_document(gif_bytes, filename="anim.gif", content_type="image/gif")
-    assert res_gif.is_valid is False
-    assert res_gif.error_code == DocumentValidationErrorCode.UNSUPPORTED_FORMAT
+    res_gif = validate_document(gif_bytes, filename="sheet.gif", content_type="image/gif")
+    assert res_gif.is_valid is True
+    assert res_gif.detected_format == DocumentFormat.GIF
 
 
 def test_extension_and_mime_mismatch() -> None:

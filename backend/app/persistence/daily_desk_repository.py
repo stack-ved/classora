@@ -1525,13 +1525,19 @@ class DailyDeskRepository:
 
         # Rule 4: Upcoming assignment deadlines
         for dl in wb["upcoming_deadlines"][:3]:
+            due_at_val = dl["due_at"]
+            due_date_str = (
+                due_at_val.isoformat()[:10]
+                if hasattr(due_at_val, "isoformat")
+                else str(due_at_val)[:10]
+            )
             priorities.append(
                 {
                     "priority_rank": 4,
                     "category": "upcoming_deadline",
                     "title": f"Upcoming deadline: {dl['title']}",
                     "reason": (
-                        f"{dl['pending_count']} pending submission(s); due {dl['due_at'][:10]}."
+                        f"{dl['pending_count']} pending submission(s); due {due_date_str}."
                     ),
                     "target_tab": "work_queue",
                     "classroom_id": None,

@@ -14,6 +14,11 @@ class DocumentFormat(str, Enum):
     PDF = "pdf"
     PNG = "png"
     JPEG = "jpeg"
+    WEBP = "webp"
+    BMP = "bmp"
+    TIFF = "tiff"
+    GIF = "gif"
+    HEIC = "heic"
 
 
 class DocumentValidationErrorCode(str, Enum):
@@ -120,11 +125,11 @@ class ExtractedPage(NyayaBaseSchema):
         if self.page_number != self.page_index + 1:
             raise ValueError("page_number must equal page_index + 1.")
         if self.image_format == DocumentFormat.PDF:
-            raise ValueError("ExtractedPage image_format must be an image format (png or jpeg).")
+            raise ValueError("ExtractedPage image_format must be an image format.")
         if self.source_format == DocumentFormat.PDF and self.render_dpi is None:
             raise ValueError("render_dpi is required for pages extracted from a PDF.")
         if self.source_format != DocumentFormat.PDF and self.render_dpi is not None:
-            raise ValueError("render_dpi must be None for single-image uploads.")
+            raise ValueError("render_dpi must be None for image uploads.")
         return self
 
 
