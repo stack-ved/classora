@@ -55,8 +55,8 @@ export default function UdaanGuardianPortal(): React.ReactElement {
           <Button variant="secondary" size="sm" onClick={() => navigate('/udaan-demo/teacher')}>
             Teacher Portal &rarr;
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => navigate('/udaan-demo/admin')}>
-            Admin Portal &rarr;
+          <Button variant="secondary" size="sm" onClick={() => navigate('/udaan-demo/student')}>
+            Student Portal &rarr;
           </Button>
         </div>
       </div>

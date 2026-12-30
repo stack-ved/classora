@@ -57,17 +57,6 @@ export default function UdaanDemoHomePage(): React.ReactElement {
       stats: `${state.notifications.length} Simulated Alerts · ${publishedAarav} Published Reports`,
       cta: 'Open Guardian Portal',
     },
-    {
-      key: 'admin',
-      path: '/udaan-demo/admin',
-      badge: 'What the administrator manages',
-      title: 'Admin Portal',
-      person: `${state.profiles.admin.name} · ${state.institution.name}`,
-      summary:
-        'Monitor school-wide teachers, students, guardians, classes, evaluation throughput, announcements, and live activity.',
-      stats: `${state.institution.totalStudents} Students · ${state.institution.totalTeachers} Teachers · ${state.institution.totalClasses} Classes`,
-      cta: 'Open Admin Portal',
-    },
   ];
 
   return (
@@ -102,8 +91,7 @@ export default function UdaanDemoHomePage(): React.ReactElement {
             lineHeight: 1.6,
           }}
         >
-          Explore how teachers, students, guardians and administrators work together in one
-          education platform.
+          Explore how teachers, students, and guardians work together in one education platform.
         </p>
 
         {/* End-to-End Interactive Workflow Strip */}
@@ -126,8 +114,8 @@ export default function UdaanDemoHomePage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Four Interactive Portal Cards */}
-      <section className="ud-grid-2" aria-label="Interactive Demo Portals">
+      {/* Three Interactive Portal Cards */}
+      <section className="ud-grid-3" aria-label="Interactive Demo Portals">
         {portalCards.map((card) => (
           <div
             key={card.key}

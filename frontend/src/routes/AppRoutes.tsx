@@ -9,7 +9,6 @@ import UdaanDemoHomePage from '../pages/demo/UdaanDemoHomePage';
 import UdaanTeacherPortal from '../pages/demo/UdaanTeacherPortal';
 import UdaanStudentPortal from '../pages/demo/UdaanStudentPortal';
 import UdaanGuardianPortal from '../pages/demo/UdaanGuardianPortal';
-import UdaanAdminPortal from '../pages/demo/UdaanAdminPortal';
 import HomePage from '../pages/HomePage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
@@ -63,7 +62,6 @@ export default function AppRoutes(): React.ReactElement {
         <Route path="teacher" element={<UdaanTeacherPortal />} />
         <Route path="student" element={<UdaanStudentPortal />} />
         <Route path="guardian" element={<UdaanGuardianPortal />} />
-        <Route path="admin" element={<UdaanAdminPortal />} />
       </Route>
 
       {/* Full-viewport Glassmorphism Authentication Routes */}

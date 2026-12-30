@@ -6,7 +6,7 @@ import { useUdaanDemo } from '../../demo/UdaanDemoContext';
 import ClassoraLogo from '../../components/brand/ClassoraLogo';
 import { Button } from '../../components/ui';
 
-export type DemoPortalKey = 'home' | 'teacher' | 'student' | 'guardian' | 'admin';
+export type DemoPortalKey = 'home' | 'teacher' | 'student' | 'guardian';
 
 interface UdaanDemoShellProps {
   activePortal: DemoPortalKey;
@@ -17,7 +17,6 @@ const PORTALS: { key: Exclude<DemoPortalKey, 'home'>; label: string; path: strin
   { key: 'teacher', label: 'Teacher', path: '/udaan-demo/teacher' },
   { key: 'student', label: 'Student', path: '/udaan-demo/student' },
   { key: 'guardian', label: 'Guardian', path: '/udaan-demo/guardian' },
-  { key: 'admin', label: 'Admin', path: '/udaan-demo/admin' },
 ];
 
 export default function UdaanDemoShell({
