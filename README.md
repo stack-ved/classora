@@ -105,14 +105,6 @@ Explore the platform and discover how its different portals work together.
 </td>
 <td width="50%">
 
-### 🏫 Administration Portal
-
-- Manage teachers and students.
-- Organize classes and academic activities.
-- Handle guardian verification.
-- Monitor institutional activities.
-- Support school-level coordination.
-
 </td>
 </tr>
 </table>
