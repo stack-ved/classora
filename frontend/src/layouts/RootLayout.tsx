@@ -193,12 +193,12 @@ export default function RootLayout(): React.ReactElement {
               {!collapsed && (
                 <div className="cl-sidebar__group-label">
                   {effectiveRole === 'teacher'
-                    ? 'Teacher Workspace'
+                    ? t('nav.teacherWorkspace')
                     : effectiveRole === 'guardian'
-                      ? 'Guardian Portal'
+                      ? t('nav.guardianWorkspace')
                       : effectiveRole === 'administrator'
-                        ? 'Administrator Console'
-                        : 'Student Workspace'}
+                        ? t('nav.adminWorkspace')
+                        : t('nav.studentWorkspace')}
                 </div>
               )}
               <ul className="cl-sidebar__list">
@@ -236,7 +236,7 @@ export default function RootLayout(): React.ReactElement {
           </div>
           {!collapsed && (
             <Button variant="secondary" size="sm" onClick={() => void handleSignOut()}>
-              Sign Out
+              {t('common.signOut')}
             </Button>
           )}
         </div>
@@ -268,10 +268,10 @@ export default function RootLayout(): React.ReactElement {
               size="sm"
             >
               {backendStatus === 'connected'
-                ? 'System Online'
+                ? t('common.systemOnline')
                 : backendStatus === 'checking'
-                  ? 'Connecting...'
-                  : 'API Offline'}
+                  ? t('common.connecting')
+                  : t('common.apiOffline')}
             </Badge>
           </div>
 
@@ -284,15 +284,15 @@ export default function RootLayout(): React.ReactElement {
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
               aria-pressed={theme === 'dark'}
             >
-              {theme === 'light' ? 'Dark' : 'Light'}
+              {theme === 'light' ? t('common.dark') : t('common.light')}
             </Button>
             {isAuthenticated ? (
               <Button variant="secondary" size="sm" onClick={() => void handleSignOut()}>
-                Sign Out
+                {t('common.signOut')}
               </Button>
             ) : (
               <Button variant="primary" size="sm" onClick={() => navigate('/login')}>
-                Sign In
+                {t('common.signIn')}
               </Button>
             )}
           </div>

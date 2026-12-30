@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
 import { LanguageToggle } from '../context/LanguageContext';
@@ -8,6 +9,7 @@ import Footer from '../components/layout/Footer';
 import { Badge, Button } from '../components/ui';
 
 export default function HomePage(): React.ReactElement {
+  const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
   const { isAuthenticated, fullName, user, accountType } = useAuth();
   const navigate = useNavigate();
@@ -32,10 +34,10 @@ export default function HomePage(): React.ReactElement {
           </Link>
 
           <nav className="cl-landing-nav__links" aria-label="Landing Navigation">
-            <a href="#overview">Overview</a>
-            <a href="#workflow">Workflow</a>
-            <a href="#subjects">Subjects</a>
-            <a href="#security">Teacher Authority</a>
+            <a href="#overview">{t('nav.overview')}</a>
+            <a href="#workflow">{t('nav.workflow')}</a>
+            <a href="#subjects">{t('nav.subjects')}</a>
+            <a href="#security">{t('nav.security')}</a>
           </nav>
 
           <div className="nm-actions">
@@ -44,7 +46,7 @@ export default function HomePage(): React.ReactElement {
               size="sm"
               onClick={() => navigate('/udaan-demo')}
             >
-              UDAAN Judges Demo
+              {t('common.udaanDemo')}
             </Button>
             <LanguageToggle />
             <Button
@@ -53,19 +55,19 @@ export default function HomePage(): React.ReactElement {
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
             >
-              {theme === 'light' ? 'Dark' : 'Light'}
+              {theme === 'light' ? t('common.dark') : t('common.light')}
             </Button>
             {isAuthenticated ? (
               <Button variant="secondary" size="sm" onClick={() => navigate(workspacePath)}>
-                Open Workspace
+                {t('common.openWorkspace')}
               </Button>
             ) : (
               <>
                 <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
-                  Sign In
+                  {t('common.signIn')}
                 </Button>
                 <Button variant="secondary" size="sm" onClick={() => navigate('/register')}>
-                  Get Started
+                  {t('common.getStarted')}
                 </Button>
               </>
             )}
@@ -77,38 +79,34 @@ export default function HomePage(): React.ReactElement {
         {/* 2. Hero Section */}
         <section className="cl-landing-section cl-landing-section--hero">
           <div className="cl-eyebrow">
-            <span>Classora Academic Platform</span>
+            <span>{t('home.eyebrowPlatform')}</span>
             <span aria-hidden="true">&middot;</span>
-            <span>Mathematics Available Now</span>
+            <span>{t('home.eyebrowMath')}</span>
           </div>
 
           <h1 className="cl-hero-title">
-            A smarter way to teach.
-            <br />A better way to learn.
+            {t('home.heroTitle1')}
+            <br />
+            {t('home.heroTitle2')}
           </h1>
 
-          <p className="cl-hero-subtitle">
-            Classora helps teachers inspect student reasoning, verify mathematical steps with
-            transparent evidence, and deliver clear personalized feedback &mdash; while keeping
-            educators in complete control of every mark.
-          </p>
+          <p className="cl-hero-subtitle">{t('home.heroSubtitle')}</p>
 
           <div className="cl-hero-actions">
             <Button variant="primary" size="lg" onClick={() => navigate('/udaan-demo')}>
-              UDAAN Judges Demo
+              {t('common.udaanDemo')}
             </Button>
             {isAuthenticated ? (
               <Button variant="secondary" size="lg" onClick={() => navigate(workspacePath)}>
-                Continue to {accountType === 'teacher' ? 'Teacher Workspace' : accountType === 'administrator' ? 'Administrator Console' : 'Student Portal'} (
-                {fullName || user?.email})
+                {t('common.openWorkspace')} ({fullName || user?.email})
               </Button>
             ) : (
               <>
                 <Button variant="secondary" size="lg" onClick={() => navigate('/register')}>
-                  Create Free Account
+                  {t('home.createFreeAccount')}
                 </Button>
                 <Button variant="secondary" size="lg" onClick={() => navigate('/login')}>
-                  Sign In to Classroom
+                  {t('home.signInToClassroom')}
                 </Button>
               </>
             )}
@@ -143,12 +141,9 @@ export default function HomePage(): React.ReactElement {
         {/* 3. Product Overview */}
         <section id="overview" className="cl-landing-section" style={{ paddingTop: '1.5rem' }}>
           <div className="cl-section-header">
-            <div className="cl-section-kicker">Platform Overview</div>
-            <h2 className="cl-section-title">Designed for real classrooms, not black boxes.</h2>
-            <p>
-              Every part of Classora is built around classroom clarity: structured assignments,
-              preserved original work, and verifiable step-by-step analysis.
-            </p>
+            <div className="cl-section-kicker">{t('home.overviewKicker')}</div>
+            <h2 className="cl-section-title">{t('home.overviewTitle')}</h2>
+            <p>{t('home.overviewDesc')}</p>
           </div>
 
           <div className="cl-bento-3">
@@ -368,10 +363,9 @@ export default function HomePage(): React.ReactElement {
           className="cl-landing-section"
           style={{ textAlign: 'center', paddingTop: '2rem', paddingBottom: '4.5rem' }}
         >
-          <h2 className="cl-section-title">Ready to bring clarity to your classroom?</h2>
+          <h2 className="cl-section-title">{t('home.ctaTitle')}</h2>
           <p style={{ maxWidth: '520px', margin: '0 auto 1.75rem', fontSize: '0.95rem' }}>
-            Sign in with Google or email to create your first classroom or join your teacher&apos;s
-            course.
+            {t('home.ctaDesc')}
           </p>
           <div className="cl-hero-actions">
             <Button

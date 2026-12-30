@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import ClassoraLogo from '../brand/ClassoraLogo';
 import { LanguageToggle } from '../../context/LanguageContext';
 import '../../styles/auth-glass.css';
@@ -40,6 +41,7 @@ export default function AuthShell({
   wide = false,
   children,
 }: AuthShellProps): React.ReactElement {
+  const { t } = useTranslation();
   const year = new Date().getFullYear();
 
   return (
@@ -75,7 +77,7 @@ export default function AuthShell({
       </main>
 
       <p className="nm-auth-caption">
-        &copy; {year} Classora &middot; A smarter way to teach. A better way to learn.
+        &copy; {year} Classora &middot; {t('common.tagline')}
       </p>
     </div>
   );

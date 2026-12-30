@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth, type AccountType } from '../../context/AuthContext';
 import AuthShell, { GoogleIcon } from '../../components/auth/AuthShell';
 
 export default function RegisterPage(): React.ReactElement {
+  const { t } = useTranslation();
   const {
     isConfigured,
     loading,
@@ -60,35 +62,35 @@ export default function RegisterPage(): React.ReactElement {
     setError(null);
 
     if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
+      setError(t('auth.errFullName'));
       return;
     }
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
-      setError('Please enter a valid email address.');
+      setError(t('auth.errInvalidEmail'));
       return;
     }
     if (accountType === 'student') {
       if (guardianName.trim().length < 2) {
-        setError("Please enter your guardian's full name.");
+        setError(t('auth.errGuardianName'));
         return;
       }
       const trimmedGuardianEmail = guardianEmail.trim();
       if (!trimmedGuardianEmail || !EMAIL_REGEX.test(trimmedGuardianEmail)) {
-        setError("Please enter a valid guardian email address.");
+        setError(t('auth.errGuardianEmail'));
         return;
       }
     }
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+      setError(t('auth.errPasswordLength'));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('auth.errPasswordMismatch'));
       return;
     }
     if (!acceptedTerms) {
-      setError('Please acknowledge the academic integrity and platform terms to continue.');
+      setError(t('auth.errTerms'));
       return;
     }
 
@@ -151,8 +153,8 @@ export default function RegisterPage(): React.ReactElement {
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Join Classora — a smarter way to teach, a better way to learn."
+      title={t('auth.createAccountTitle')}
+      subtitle={t('auth.createAccountSubtitle')}
       wide
     >
       {!isConfigured && (
@@ -171,14 +173,14 @@ export default function RegisterPage(): React.ReactElement {
       <form className="nm-auth-form" onSubmit={(e) => void handleSubmit(e)} noValidate>
         <div className="nm-auth-field">
           <label className="nm-auth-label" htmlFor="reg-fullname">
-            Full name
+            {t('auth.fullName')}
           </label>
           <input
             id="reg-fullname"
             type="text"
             autoComplete="name"
             className="nm-auth-input"
-            placeholder="e.g. Aarav Sharma"
+            placeholder={t('auth.fullNamePlaceholder')}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             disabled={submitting || googleLoading || !isConfigured}
@@ -188,14 +190,14 @@ export default function RegisterPage(): React.ReactElement {
 
         <div className="nm-auth-field">
           <label className="nm-auth-label" htmlFor="reg-email">
-            Email address
+            {t('auth.email')}
           </label>
           <input
             id="reg-email"
             type="email"
             autoComplete="email"
             className="nm-auth-input"
-            placeholder="name@school.edu"
+            placeholder={t('auth.emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={submitting || googleLoading || !isConfigured}
@@ -204,8 +206,8 @@ export default function RegisterPage(): React.ReactElement {
         </div>
 
         <div className="nm-auth-field">
-          <span className="nm-auth-label">Account type</span>
-          <div className="nm-auth-role-grid" role="radiogroup" aria-label="Select account type">
+          <span className="nm-auth-label">{t('auth.accountType')}</span>
+          <div className="nm-auth-role-grid" role="radiogroup" aria-label={t('auth.accountType')}>
             <button
               type="button"
               role="radio"
@@ -214,10 +216,8 @@ export default function RegisterPage(): React.ReactElement {
               onClick={() => setAccountType('student')}
               disabled={submitting || googleLoading}
             >
-              <span className="nm-auth-role-card__title">Student</span>
-              <span className="nm-auth-role-card__desc">
-                Join classrooms, submit math work, and review teacher feedback.
-              </span>
+              <span className="nm-auth-role-card__title">{t('common.student')}</span>
+              <span className="nm-auth-role-card__desc">{t('auth.studentDesc')}</span>
             </button>
 
             <button
@@ -228,10 +228,8 @@ export default function RegisterPage(): React.ReactElement {
               onClick={() => setAccountType('teacher')}
               disabled={submitting || googleLoading}
             >
-              <span className="nm-auth-role-card__title">Teacher</span>
-              <span className="nm-auth-role-card__desc">
-                Create assignments, verify AI steps, and publish approved grades.
-              </span>
+              <span className="nm-auth-role-card__title">{t('common.teacher')}</span>
+              <span className="nm-auth-role-card__desc">{t('auth.teacherDesc')}</span>
             </button>
 
             <button
@@ -243,10 +241,8 @@ export default function RegisterPage(): React.ReactElement {
               disabled={submitting || googleLoading}
               style={{ gridColumn: '1 / -1' }}
             >
-              <span className="nm-auth-role-card__title">Parent / Guardian</span>
-              <span className="nm-auth-role-card__desc">
-                Request school-verified linking to monitor your child&apos;s assignments and published teacher feedback.
-              </span>
+              <span className="nm-auth-role-card__title">{t('common.guardian')}</span>
+              <span className="nm-auth-role-card__desc">{t('auth.guardianDesc')}</span>
             </button>
           </div>
         </div>
@@ -350,10 +346,7 @@ export default function RegisterPage(): React.ReactElement {
             onChange={(e) => setAcceptedTerms(e.target.checked)}
             disabled={submitting || googleLoading}
           />
-          <span>
-            I acknowledge Classora&apos;s academic integrity guidelines and understand that
-            teachers review and approve all final marks.
-          </span>
+          <span>{t('auth.termsLabel')}</span>
         </label>
 
         <button
@@ -364,14 +357,14 @@ export default function RegisterPage(): React.ReactElement {
           {submitting ? (
             <>
               <span className="nm-auth-spinner" aria-hidden="true" />
-              Creating account...
+              {t('auth.creatingAccount')}
             </>
           ) : (
-            'Create Account'
+            t('auth.createAccountBtn')
           )}
         </button>
 
-        <div className="nm-auth-divider">or</div>
+        <div className="nm-auth-divider">{t('common.or')}</div>
 
         <button
           type="button"
@@ -382,21 +375,21 @@ export default function RegisterPage(): React.ReactElement {
           {googleLoading ? (
             <>
               <span className="nm-auth-spinner" aria-hidden="true" />
-              Redirecting to Google...
+              {t('auth.redirectingGoogle')}
             </>
           ) : (
             <>
               <GoogleIcon />
-              Continue with Google
+              {t('auth.continueWithGoogle')}
             </>
           )}
         </button>
       </form>
 
       <div className="nm-auth-footer">
-        Already have an account?{' '}
+        {t('auth.alreadyHaveAccount')}{' '}
         <Link to="/login" className="nm-auth-link">
-          Sign in
+          {t('common.signIn')}
         </Link>
       </div>
     </AuthShell>

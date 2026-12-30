@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { LanguageToggle } from '../../context/LanguageContext';
 import { useUdaanDemo } from '../../demo/UdaanDemoContext';
@@ -13,16 +14,17 @@ interface UdaanDemoShellProps {
   children: React.ReactNode;
 }
 
-const PORTALS: { key: Exclude<DemoPortalKey, 'home'>; label: string; path: string }[] = [
-  { key: 'teacher', label: 'Teacher', path: '/udaan-demo/teacher' },
-  { key: 'student', label: 'Student', path: '/udaan-demo/student' },
-  { key: 'guardian', label: 'Guardian', path: '/udaan-demo/guardian' },
+const PORTALS: { key: Exclude<DemoPortalKey, 'home'>; labelKey: string; path: string }[] = [
+  { key: 'teacher', labelKey: 'common.teacher', path: '/udaan-demo/teacher' },
+  { key: 'student', labelKey: 'common.student', path: '/udaan-demo/student' },
+  { key: 'guardian', labelKey: 'common.guardian', path: '/udaan-demo/guardian' },
 ];
 
 export default function UdaanDemoShell({
   activePortal,
   children,
 }: UdaanDemoShellProps): React.ReactElement {
+  const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
   const { toast, clearToast, resetDemo } = useUdaanDemo();
   const navigate = useNavigate();
@@ -35,17 +37,13 @@ export default function UdaanDemoShell({
             <Link to="/udaan-demo" style={{ textDecoration: 'none' }}>
               <ClassoraLogo size="sm" />
             </Link>
-            <span className="ud-demo-pill">DEMO · UDAAN Judges Sandbox</span>
+            <span className="ud-demo-pill">{t('demo.pill')}</span>
           </div>
 
           <nav className="ud-portal-switcher" aria-label="Demo portal switcher">
             {activePortal !== 'home' && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => navigate('/udaan-demo')}
-              >
-                &larr; Back to Demo Home
+              <Button variant="secondary" size="sm" onClick={() => navigate('/udaan-demo')}>
+                &larr; {t('common.backToDemoHome')}
               </Button>
             )}
             {PORTALS.map((portal) => (
@@ -57,7 +55,7 @@ export default function UdaanDemoShell({
                 }`}
                 onClick={() => navigate(portal.path)}
               >
-                {portal.label}
+                {t(portal.labelKey)}
               </button>
             ))}
           </nav>
@@ -65,7 +63,7 @@ export default function UdaanDemoShell({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <LanguageToggle />
             <Button variant="secondary" size="sm" onClick={resetDemo}>
-              Reset Demo
+              {t('common.resetDemo')}
             </Button>
             <Button
               variant="secondary"
@@ -73,10 +71,10 @@ export default function UdaanDemoShell({
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
             >
-              {theme === 'light' ? 'Dark' : 'Light'}
+              {theme === 'light' ? t('common.dark') : t('common.light')}
             </Button>
             <Button variant="secondary" size="sm" onClick={() => navigate('/')}>
-              Main Site
+              {t('common.mainSite')}
             </Button>
           </div>
         </div>
@@ -88,7 +86,7 @@ export default function UdaanDemoShell({
         <div className="ud-toast" role="status" aria-live="polite">
           <span>{toast}</span>
           <Button variant="secondary" size="sm" onClick={clearToast}>
-            Dismiss
+            {t('common.dismiss')}
           </Button>
         </div>
       )}

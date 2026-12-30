@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AuthShell, { GoogleIcon } from '../../components/auth/AuthShell';
 
 export default function LoginPage(): React.ReactElement {
+  const { t } = useTranslation();
   const {
     isConfigured,
     loading,
@@ -45,11 +47,11 @@ export default function LoginPage(): React.ReactElement {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(t('auth.errInvalidEmail'));
       return;
     }
     if (!password) {
-      setError('Please enter your password.');
+      setError(t('auth.errPasswordRequired'));
       return;
     }
 
@@ -72,7 +74,7 @@ export default function LoginPage(): React.ReactElement {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Your classroom is waiting.">
+    <AuthShell title={t('auth.welcomeBack')} subtitle={t('auth.classroomWaiting')}>
       {!isConfigured && (
         <div className="nm-auth-alert nm-auth-alert--error" role="alert">
           Supabase authentication is not configured. Add <code>VITE_SUPABASE_URL</code> and{' '}
@@ -95,14 +97,14 @@ export default function LoginPage(): React.ReactElement {
       <form className="nm-auth-form" onSubmit={(e) => void handleSubmit(e)} noValidate>
         <div className="nm-auth-field">
           <label className="nm-auth-label" htmlFor="login-email">
-            Email address
+            {t('auth.email')}
           </label>
           <input
             id="login-email"
             type="email"
             autoComplete="email"
             className="nm-auth-input"
-            placeholder="name@school.edu"
+            placeholder={t('auth.emailPlaceholder')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={submitting || googleLoading || !isConfigured}
@@ -113,10 +115,10 @@ export default function LoginPage(): React.ReactElement {
         <div className="nm-auth-field">
           <div className="nm-auth-label-row">
             <label className="nm-auth-label" htmlFor="login-password">
-              Password
+              {t('auth.password')}
             </label>
             <Link to="/forgot-password" className="nm-auth-link">
-              Forgot password?
+              {t('auth.forgotPassword')}
             </Link>
           </div>
           <div className="nm-auth-input-wrap">
@@ -125,7 +127,7 @@ export default function LoginPage(): React.ReactElement {
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               className="nm-auth-input nm-auth-input--with-toggle"
-              placeholder="Enter your password"
+              placeholder={t('auth.passwordPlaceholder')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={submitting || googleLoading || !isConfigured}
@@ -135,9 +137,9 @@ export default function LoginPage(): React.ReactElement {
               type="button"
               className="nm-auth-toggle-btn"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('common.hide') : t('common.show')}
             >
-              {showPassword ? 'Hide' : 'Show'}
+              {showPassword ? t('common.hide') : t('common.show')}
             </button>
           </div>
         </div>
@@ -150,14 +152,14 @@ export default function LoginPage(): React.ReactElement {
           {submitting ? (
             <>
               <span className="nm-auth-spinner" aria-hidden="true" />
-              Signing in...
+              {t('auth.signingIn')}
             </>
           ) : (
-            'Sign In'
+            t('common.signIn')
           )}
         </button>
 
-        <div className="nm-auth-divider">or</div>
+        <div className="nm-auth-divider">{t('common.or')}</div>
 
         <button
           type="button"
@@ -168,21 +170,21 @@ export default function LoginPage(): React.ReactElement {
           {googleLoading ? (
             <>
               <span className="nm-auth-spinner" aria-hidden="true" />
-              Redirecting to Google...
+              {t('auth.redirectingGoogle')}
             </>
           ) : (
             <>
               <GoogleIcon />
-              Continue with Google
+              {t('auth.continueWithGoogle')}
             </>
           )}
         </button>
       </form>
 
       <div className="nm-auth-footer">
-        New to Classora?{' '}
+        {t('auth.newToClassora')}{' '}
         <Link to="/register" className="nm-auth-link">
-          Create an account
+          {t('auth.createAccountBtn')}
         </Link>
       </div>
     </AuthShell>

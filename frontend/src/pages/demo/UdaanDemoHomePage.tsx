@@ -1,10 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useUdaanDemo } from '../../demo/UdaanDemoContext';
 import { Badge, Button, Card } from '../../components/ui';
 import UdaanDemoShell from './UdaanDemoShell';
 
 export default function UdaanDemoHomePage(): React.ReactElement {
+  const { t } = useTranslation();
   const { state } = useUdaanDemo();
   const navigate = useNavigate();
 
@@ -27,35 +29,35 @@ export default function UdaanDemoHomePage(): React.ReactElement {
     {
       key: 'teacher',
       path: '/udaan-demo/teacher',
-      badge: 'What the teacher sees',
-      title: 'Teacher Portal',
+      badge: t('demo.teacherSee'),
+      title: t('demo.teacherPortal'),
       person: `${state.profiles.teacher.name} · ${state.profiles.teacher.role}`,
       summary:
         'Create assignments, inspect AI-assisted step checks & uncertain OCR highlights, adjust marks, and publish approved feedback.',
       stats: `${state.assignments.length} Assignments · ${pendingReviews} Pending Reviews · 32 Students`,
-      cta: 'Open Teacher Portal',
+      cta: t('demo.openTeacher'),
     },
     {
       key: 'student',
       path: '/udaan-demo/student',
-      badge: 'What the student receives',
-      title: 'Student Portal',
+      badge: t('demo.studentReceive'),
+      title: t('demo.studentPortal'),
       person: `${state.profiles.student.name} · ${state.profiles.student.className}`,
       summary:
         'View active homework & deadlines, submit sample work, track review status, and read teacher-approved corrections.',
       stats: `${aaravPendingWork} To Submit · ${publishedAarav} Published Results · ${state.profiles.student.attendancePercent}% Attendance`,
-      cta: 'Open Student Portal',
+      cta: t('demo.openStudent'),
     },
     {
       key: 'guardian',
       path: '/udaan-demo/guardian',
-      badge: 'What the guardian monitors',
-      title: 'Guardian Portal',
+      badge: t('demo.guardianMonitor'),
+      title: t('demo.guardianPortal'),
       person: `${state.profiles.guardian.name} · Father of ${state.profiles.guardian.linkedStudent}`,
       summary:
         'Track attendance, assignment completion, missing work, published teacher comments, and simulated notification logs.',
       stats: `${state.notifications.length} Simulated Alerts · ${publishedAarav} Published Reports`,
-      cta: 'Open Guardian Portal',
+      cta: t('demo.openGuardian'),
     },
   ];
 
@@ -63,7 +65,7 @@ export default function UdaanDemoHomePage(): React.ReactElement {
     <UdaanDemoShell activePortal="home">
       <section style={{ textAlign: 'center', padding: '1.25rem 0 2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.9rem' }}>
-          <span className="ud-demo-pill">DEMO ENVIRONMENT · NO LOGIN REQUIRED</span>
+          <span className="ud-demo-pill">{t('demo.noLoginPill')}</span>
           <Badge variant="default" size="sm">
             {state.institution.name} · {state.institution.location}
           </Badge>
@@ -79,7 +81,7 @@ export default function UdaanDemoHomePage(): React.ReactElement {
             margin: '0 auto 0.85rem',
           }}
         >
-          Welcome to Classora &mdash; UDAAN Hackathon Interactive Demo
+          {t('demo.homeTitle')}
         </h1>
 
         <p
@@ -91,7 +93,7 @@ export default function UdaanDemoHomePage(): React.ReactElement {
             lineHeight: 1.6,
           }}
         >
-          Explore how teachers, students, and guardians work together in one education platform.
+          {t('demo.homeSubtitle')}
         </p>
 
         {/* End-to-End Interactive Workflow Strip */}
@@ -100,16 +102,16 @@ export default function UdaanDemoHomePage(): React.ReactElement {
           style={{ justifyContent: 'center', maxWidth: '980px', margin: '0 auto' }}
           aria-label="Interactive demo workflow"
         >
-          <span className="ud-workflow-step">1. Create Assignment (Teacher)</span>
+          <span className="ud-workflow-step">{t('demo.stepCreate')}</span>
           <span aria-hidden="true">&rarr;</span>
-          <span className="ud-workflow-step">2. Submit Sample Work (Student)</span>
+          <span className="ud-workflow-step">{t('demo.stepSubmit')}</span>
           <span aria-hidden="true">&rarr;</span>
-          <span className="ud-workflow-step">3. AI-Assisted Evaluation</span>
+          <span className="ud-workflow-step">{t('demo.stepAi')}</span>
           <span aria-hidden="true">&rarr;</span>
-          <span className="ud-workflow-step">4. Teacher Review &amp; Approval</span>
+          <span className="ud-workflow-step">{t('demo.stepReview')}</span>
           <span aria-hidden="true">&rarr;</span>
           <span className="ud-workflow-step ud-workflow-step--done">
-            5. Published to Student &amp; Guardian
+            {t('demo.stepPublish')}
           </span>
         </div>
       </section>
