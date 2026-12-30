@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthShell from './AuthShell';
 
-export type AllowedRole = 'student' | 'teacher' | 'administrator';
+export type AllowedRole = 'student' | 'teacher' | 'guardian' | 'administrator';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -56,9 +56,11 @@ export default function ProtectedRoute({
     const fallback =
       accountType === 'teacher'
         ? '/teacher'
-        : accountType === 'administrator'
-          ? '/admin'
-          : '/student';
+        : accountType === 'guardian'
+          ? '/guardian'
+          : accountType === 'administrator'
+            ? '/admin'
+            : '/student';
     return <Navigate to={fallback} replace />;
   }
 

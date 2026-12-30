@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ClassoraLogo from '../brand/ClassoraLogo';
+import { LanguageToggle } from '../../context/LanguageContext';
 import '../../styles/auth-glass.css';
 
 interface AuthShellProps {
@@ -60,9 +61,12 @@ export default function AuthShell({
       </div>
 
       <main className={`nm-auth-card ${wide ? 'nm-auth-card--wide' : ''}`}>
-        <Link to="/" className="nm-auth-brand">
-          <ClassoraLogo size="md" />
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1rem' }}>
+          <Link to="/" className="nm-auth-brand" style={{ marginBottom: 0 }}>
+            <ClassoraLogo size="md" />
+          </Link>
+          <LanguageToggle />
+        </div>
 
         <h1 className="nm-auth-title">{title}</h1>
         <p className="nm-auth-subtitle">{subtitle}</p>

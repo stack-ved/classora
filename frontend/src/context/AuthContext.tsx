@@ -13,7 +13,7 @@ import { apiClient } from '../services/apiClient';
  * SECURITY NOTE: Never treat user_metadata as trusted backend authorization.
  * Administrator roles are strictly forbidden during public registration.
  */
-export type AccountType = 'student' | 'teacher' | 'administrator';
+export type AccountType = 'student' | 'teacher' | 'guardian' | 'administrator';
 
 export interface SignUpParams {
   fullName: string;
@@ -65,7 +65,7 @@ function extractSafeAccountType(user: User | null): AccountType | null {
     return 'administrator';
   }
   const raw = user?.user_metadata?.account_type;
-  if (raw === 'student' || raw === 'teacher') {
+  if (raw === 'student' || raw === 'teacher' || raw === 'guardian') {
     return raw;
   }
   return null;
@@ -159,7 +159,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
         needsEmailConfirmation: false,
       };
     }
-    const safeType: AccountType = params.accountType === 'teacher' ? 'teacher' : 'student';
+    const safeType: AccountType =
+      params.accountType === 'teacher'
+        ? 'teacher'
+        : params.accountType === 'guardian'
+          ? 'guardian'
+          : 'student';
     const { data, error } = await supabase.auth.signUp({
       email: params.email.trim().toLowerCase(),
       password: params.password,

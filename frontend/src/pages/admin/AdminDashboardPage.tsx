@@ -11,6 +11,8 @@ import type {
 
 type AdminTab =
   | 'overview'
+  | 'guardians'
+  | 'discussions'
   | 'teachers'
   | 'students'
   | 'classes'
@@ -20,6 +22,8 @@ type AdminTab =
 
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'guardians', label: 'Guardian Verification' },
+  { id: 'discussions', label: 'Discussion Moderation' },
   { id: 'teachers', label: 'Teachers' },
   { id: 'students', label: 'Students' },
   { id: 'classes', label: 'Classes' },
@@ -34,6 +38,15 @@ export default function AdminDashboardPage(): React.ReactElement {
   const [sysInfo, setSysInfo] = useState<SystemInfoResponse | null>(null);
   const [aiHealth, setAiHealth] = useState<AdminAIEvaluationHealthResponse | null>(null);
   const [reminders, setReminders] = useState<AssignmentReminderHistoryResponse | null>(null);
+  const [guardianRequests, setGuardianRequests] = useState<
+    Awaited<ReturnType<typeof apiClient.adminListGuardianRequests>>['items']
+  >([]);
+  const [guardians, setGuardians] = useState<
+    Awaited<ReturnType<typeof apiClient.adminListGuardians>>['items']
+  >([]);
+  const [discussionReports, setDiscussionReports] = useState<
+    Awaited<ReturnType<typeof apiClient.listDiscussionReports>>['items']
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,14 +55,20 @@ export default function AdminDashboardPage(): React.ReactElement {
     setLoading(true);
     setError(null);
     try {
-      const [info, health, rem] = await Promise.all([
+      const [info, health, rem, gReq, gList, dRep] = await Promise.all([
         apiClient.getSystemInfo(),
         apiClient.getAdminAIEvaluationHealth(actor).catch(() => null),
         apiClient.listAssignmentReminderHistory(actor).catch(() => null),
+        apiClient.adminListGuardianRequests(actor).catch(() => null),
+        apiClient.adminListGuardians(actor).catch(() => null),
+        apiClient.listDiscussionReports(actor).catch(() => null),
       ]);
       setSysInfo(info);
       setAiHealth(health);
       setReminders(rem);
+      setGuardianRequests(gReq?.items ?? []);
+      setGuardians(gList?.items ?? []);
+      setDiscussionReports(dRep?.items ?? []);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : 'Unable to load administrator overview.');
     } finally {
@@ -129,6 +148,203 @@ export default function AdminDashboardPage(): React.ReactElement {
             message="Smart Assignment Checking assists teachers with reading work and diagnosing mistakes, but final marks and feedback are published only after explicit teacher approval."
           />
         </>
+      )}
+
+      {activeTab === 'guardians' && (
+        <div style={{ display: 'grid', gap: 'var(--space-5)' }}>
+          <Card
+            title={`Guardian Linking Requests (${guardianRequests.length})`}
+            subtitle="Approve, reject, or suspend guardian-student link requests before allowing student data access."
+          >
+            {guardianRequests.length === 0 ? (
+              <p className="nm-muted" style={{ margin: 0 }}>No guardian verification requests yet.</p>
+            ) : (
+              <div className="nm-table-wrap">
+                <table className="nm-table">
+                  <thead>
+                    <tr>
+                      <th>Guardian</th>
+                      <th>Student Claimed</th>
+                      <th>Relationship</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {guardianRequests.map((req) => (
+                      <tr key={req.request_id}>
+                        <td><strong>{req.guardian_name}</strong></td>
+                        <td>{req.student_name_input} ({req.student_identifier_input})</td>
+                        <td>{req.relationship_label}</td>
+                        <td>
+                          <Badge variant={req.status === 'verified' ? 'success' : req.status === 'pending' ? 'warning' : 'error'} size="sm">
+                            {req.status}
+                          </Badge>
+                        </td>
+                        <td>
+                          {actor && (
+                            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() =>
+                                  void apiClient
+                                    .adminDecideGuardianRequest(actor, req.request_id, {
+                                      decision: 'verified',
+                                      student_profile_id: req.student_profile_id,
+                                      decision_note: 'Verified by school administrator',
+                                    })
+                                    .then(() => loadAdminData())
+                                }
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  void apiClient
+                                    .adminDecideGuardianRequest(actor, req.request_id, {
+                                      decision: 'rejected',
+                                      decision_note: 'Rejected by school administrator',
+                                    })
+                                    .then(() => loadAdminData())
+                                }
+                              >
+                                Reject
+                              </Button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          <Card title={`Guardian Accounts (${guardians.length})`} subtitle="Manage verified, pending, rejected, and suspended guardian accounts.">
+            {guardians.length === 0 ? (
+              <p className="nm-muted" style={{ margin: 0 }}>No guardian accounts registered yet.</p>
+            ) : (
+              <div className="nm-table-wrap">
+                <table className="nm-table">
+                  <thead>
+                    <tr>
+                      <th>Guardian Name</th>
+                      <th>Status</th>
+                      <th>Verified Links</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {guardians.map((g) => (
+                      <tr key={g.guardian_user_id}>
+                        <td><strong>{g.full_name}</strong></td>
+                        <td><Badge variant={g.account_status === 'verified' ? 'success' : g.account_status === 'pending' ? 'warning' : 'error'} size="sm">{g.account_status}</Badge></td>
+                        <td>{g.verified_students_count}</td>
+                        <td>
+                          {actor && (
+                            <div style={{ display: 'flex', gap: '0.4rem' }}>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  void apiClient
+                                    .adminUpdateGuardianStatus(
+                                      actor,
+                                      g.guardian_user_id,
+                                      g.account_status === 'suspended' ? 'verified' : 'suspended'
+                                    )
+                                    .then(() => loadAdminData())
+                                }
+                              >
+                                {g.account_status === 'suspended' ? 'Restore' : 'Suspend'}
+                              </Button>
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {activeTab === 'discussions' && (
+        <Card
+          title={`Reported Discussions (${discussionReports.length})`}
+          subtitle="Review flagged student discussion content and hide inappropriate posts."
+        >
+          {discussionReports.length === 0 ? (
+            <p className="nm-muted" style={{ margin: 0 }}>No reported discussions.</p>
+          ) : (
+            <div className="nm-table-wrap">
+              <table className="nm-table">
+                <thead>
+                  <tr>
+                    <th>Post</th>
+                    <th>Category</th>
+                    <th>Author</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {discussionReports.map((rep) => (
+                    <tr key={rep.report_id}>
+                      <td><strong>{rep.post_title}</strong></td>
+                      <td>{rep.post_category}</td>
+                      <td>{rep.post_author}</td>
+                      <td>{rep.reason}</td>
+                      <td><Badge variant={rep.status === 'open' ? 'warning' : 'success'} size="sm">{rep.status}</Badge></td>
+                      <td>
+                        {rep.status === 'open' && actor && (
+                          <div style={{ display: 'flex', gap: '0.4rem' }}>
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              onClick={() =>
+                                void apiClient
+                                  .resolveDiscussionReport(actor, rep.report_id, {
+                                    status: 'resolved',
+                                    hide_post: true,
+                                    resolution_note: 'Hidden by administrator',
+                                  })
+                                  .then(() => loadAdminData())
+                              }
+                            >
+                              Hide &amp; Resolve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() =>
+                                void apiClient
+                                  .resolveDiscussionReport(actor, rep.report_id, {
+                                    status: 'dismissed',
+                                    hide_post: false,
+                                  })
+                                  .then(() => loadAdminData())
+                              }
+                            >
+                              Dismiss
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
       )}
 
       {activeTab === 'activity' && (

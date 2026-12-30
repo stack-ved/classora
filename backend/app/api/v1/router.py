@@ -10,9 +10,11 @@ from app.api.v1.endpoints.assignments import router as assignments_router
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.classrooms import router as classrooms_router
 from app.api.v1.endpoints.daily_desk import router as daily_desk_router
+from app.api.v1.endpoints.discussions import router as discussions_router
 from app.api.v1.endpoints.guardian_notifications import (
     router as guardian_notifications_router,
 )
+from app.api.v1.endpoints.guardian_portal import router as guardian_portal_router
 from app.api.v1.endpoints.guardian_verification import (
     router as guardian_verification_router,
 )
@@ -41,6 +43,8 @@ api_router.include_router(tracking_router)
 api_router.include_router(portfolio_practicals_router)
 api_router.include_router(daily_desk_router)
 api_router.include_router(guardian_notifications_router)
+api_router.include_router(guardian_portal_router)
+api_router.include_router(discussions_router)
 api_router.include_router(assignment_reminders_router)
 api_router.include_router(ai_evaluation_router)
 api_router.include_router(student_reports_router)

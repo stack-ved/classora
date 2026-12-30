@@ -223,7 +223,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_assignment_id
 
 CREATE TABLE IF NOT EXISTS user_roles (
     user_id TEXT PRIMARY KEY,
-    role TEXT NOT NULL CHECK (role IN ('student', 'teacher', 'administrator')),
+    role TEXT NOT NULL CHECK (role IN ('student', 'teacher', 'guardian', 'administrator')),
     assigned_by TEXT NOT NULL,
     assigned_at TEXT NOT NULL
 );
@@ -702,6 +702,154 @@ CREATE TABLE IF NOT EXISTS ai_evaluation_audit_logs (
 
 CREATE INDEX IF NOT EXISTS idx_ai_eval_audit_job
     ON ai_evaluation_audit_logs (job_id);
+
+CREATE TABLE IF NOT EXISTS guardian_profiles (
+    guardian_user_id TEXT PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    phone_masked TEXT,
+    preferred_language TEXT NOT NULL DEFAULT 'en' CHECK (preferred_language IN ('en', 'ne')),
+    account_status TEXT NOT NULL DEFAULT 'pending' CHECK (account_status IN ('pending', 'verified', 'rejected', 'suspended')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_guardian_profiles_status
+    ON guardian_profiles (account_status);
+
+CREATE TABLE IF NOT EXISTS guardian_student_relationships (
+    relationship_id TEXT PRIMARY KEY,
+    guardian_user_id TEXT NOT NULL REFERENCES guardian_profiles(guardian_user_id) ON DELETE CASCADE,
+    student_profile_id TEXT NOT NULL REFERENCES student_profiles(profile_id) ON DELETE RESTRICT,
+    relationship_label TEXT NOT NULL DEFAULT 'Parent',
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'verified', 'rejected', 'suspended')),
+    requested_at TEXT NOT NULL,
+    reviewed_by_admin_id TEXT,
+    reviewed_at TEXT,
+    review_note TEXT NOT NULL DEFAULT '',
+    UNIQUE (guardian_user_id, student_profile_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_gsr_guardian_status
+    ON guardian_student_relationships (guardian_user_id, status);
+CREATE INDEX IF NOT EXISTS idx_gsr_student_status
+    ON guardian_student_relationships (student_profile_id, status);
+
+CREATE TABLE IF NOT EXISTS guardian_verification_requests (
+    request_id TEXT PRIMARY KEY,
+    guardian_user_id TEXT NOT NULL REFERENCES guardian_profiles(guardian_user_id) ON DELETE CASCADE,
+    student_profile_id TEXT REFERENCES student_profiles(profile_id) ON DELETE SET NULL,
+    student_identifier_input TEXT NOT NULL,
+    student_name_input TEXT NOT NULL,
+    relationship_label TEXT NOT NULL DEFAULT 'Parent',
+    verification_note TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'verified', 'rejected', 'suspended')),
+    created_at TEXT NOT NULL,
+    reviewed_by_admin_id TEXT,
+    reviewed_at TEXT,
+    admin_decision_note TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_gvr_guardian_created
+    ON guardian_verification_requests (guardian_user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_gvr_status_created
+    ON guardian_verification_requests (status, created_at);
+
+CREATE TABLE IF NOT EXISTS school_announcements (
+    announcement_id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    audience TEXT NOT NULL DEFAULT 'all',
+    created_by_admin_id TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_school_announcements_created
+    ON school_announcements (created_at);
+
+CREATE TABLE IF NOT EXISTS discussion_posts (
+    post_id TEXT PRIMARY KEY,
+    author_user_id TEXT NOT NULL,
+    author_display_name TEXT NOT NULL,
+    author_role TEXT NOT NULL CHECK (author_role IN ('student', 'teacher', 'administrator')),
+    classroom_id TEXT REFERENCES classrooms(classroom_id) ON DELETE SET NULL,
+    assignment_id TEXT REFERENCES assignments(assignment_id) ON DELETE SET NULL,
+    category TEXT NOT NULL CHECK (
+        category IN (
+            'Mathematics',
+            'Science',
+            'English',
+            'Computer Science',
+            'General Questions',
+            'Assignment Discussion'
+        )
+    ),
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    is_pinned INTEGER NOT NULL DEFAULT 0 CHECK (is_pinned IN (0, 1)),
+    is_hidden INTEGER NOT NULL DEFAULT 0 CHECK (is_hidden IN (0, 1)),
+    hidden_by_user_id TEXT,
+    hidden_reason TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_discussion_posts_category_created
+    ON discussion_posts (category, created_at);
+CREATE INDEX IF NOT EXISTS idx_discussion_posts_classroom
+    ON discussion_posts (classroom_id);
+CREATE INDEX IF NOT EXISTS idx_discussion_posts_visible
+    ON discussion_posts (is_hidden, is_pinned, created_at);
+
+CREATE TABLE IF NOT EXISTS discussion_replies (
+    reply_id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL REFERENCES discussion_posts(post_id) ON DELETE CASCADE,
+    author_user_id TEXT NOT NULL,
+    author_display_name TEXT NOT NULL,
+    author_role TEXT NOT NULL CHECK (author_role IN ('student', 'teacher', 'administrator')),
+    content TEXT NOT NULL,
+    is_pinned INTEGER NOT NULL DEFAULT 0 CHECK (is_pinned IN (0, 1)),
+    is_hidden INTEGER NOT NULL DEFAULT 0 CHECK (is_hidden IN (0, 1)),
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_discussion_replies_post_created
+    ON discussion_replies (post_id, created_at);
+
+CREATE TABLE IF NOT EXISTS discussion_reactions (
+    reaction_id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL REFERENCES discussion_posts(post_id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL,
+    reaction_type TEXT NOT NULL DEFAULT 'helpful',
+    created_at TEXT NOT NULL,
+    UNIQUE (post_id, user_id, reaction_type)
+);
+
+CREATE INDEX IF NOT EXISTS idx_discussion_reactions_post
+    ON discussion_reactions (post_id);
+
+CREATE TABLE IF NOT EXISTS discussion_reports (
+    report_id TEXT PRIMARY KEY,
+    post_id TEXT NOT NULL REFERENCES discussion_posts(post_id) ON DELETE CASCADE,
+    reply_id TEXT REFERENCES discussion_replies(reply_id) ON DELETE CASCADE,
+    reported_by_user_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+    reviewed_by_user_id TEXT,
+    resolution_note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    reviewed_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_discussion_reports_status_created
+    ON discussion_reports (status, created_at);
+
+CREATE TABLE IF NOT EXISTS discussion_user_permissions (
+    user_id TEXT PRIMARY KEY,
+    is_suspended INTEGER NOT NULL DEFAULT 0 CHECK (is_suspended IN (0, 1)),
+    reason TEXT NOT NULL DEFAULT '',
+    updated_by_admin_id TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 

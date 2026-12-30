@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
 import { useDemoAuth } from '../context/DemoAuthContext';
+import { LanguageToggle, useLanguage } from '../context/LanguageContext';
 import ClassoraLogo from '../components/brand/ClassoraLogo';
 import Footer from '../components/layout/Footer';
 import { Badge, Button } from '../components/ui';
@@ -64,30 +65,37 @@ const IconAward = (
 );
 
 const TEACHER_NAV: NavItem[] = [
-  { to: '/teacher', label: 'Daily Desk', end: true, icon: IconGrid },
-  { to: '/teacher/classrooms', label: 'My Classes', icon: IconUsers },
-  { to: '/teacher/assignments', label: 'Submitted Assignments', end: true, icon: IconFile },
-  { to: '/teacher/assignments/new', label: 'Create Assignment', icon: IconPlus },
-  { to: '/teacher/practicals', label: 'Practical Marks', icon: IconCheck },
-  { to: '/teacher/review-queue', label: 'Assignments Waiting for Review', icon: IconCheck },
-  { to: '/teacher/released', label: 'Published Feedback', icon: IconAward },
+  { to: '/teacher', label: 'nav.dailyDesk', end: true, icon: IconGrid },
+  { to: '/teacher/classrooms', label: 'nav.myClasses', icon: IconUsers },
+  { to: '/teacher/assignments', label: 'nav.assignments', end: true, icon: IconFile },
+  { to: '/teacher/assignments/new', label: 'nav.createAssignment', icon: IconPlus },
+  { to: '/teacher/practicals', label: 'nav.practicals', icon: IconCheck },
+  { to: '/teacher/review-queue', label: 'nav.reviewQueue', icon: IconCheck },
+  { to: '/teacher/released', label: 'nav.publishedFeedback', icon: IconAward },
+  { to: '/teacher/discussions', label: 'nav.studentDiscussions', icon: IconUsers },
 ];
 
 const STUDENT_NAV: NavItem[] = [
-  { to: '/student', label: 'My Learning', end: true, icon: IconGrid },
-  { to: '/student/assignments', label: 'Upcoming Assignments', icon: IconFile },
-  { to: '/student/submissions', label: 'Submitted Work', icon: IconCheck },
-  { to: '/student/results', label: 'Feedback from Teachers', icon: IconAward },
-  { to: '/student/portfolio', label: 'My Progress & Portfolio', icon: IconUsers },
-  { to: '/join-class', label: 'Join a Class', icon: IconPlus },
+  { to: '/student', label: 'nav.myLearning', end: true, icon: IconGrid },
+  { to: '/student/assignments', label: 'nav.myAssignments', icon: IconFile },
+  { to: '/student/submissions', label: 'nav.submittedWork', icon: IconCheck },
+  { to: '/student/results', label: 'nav.teacherFeedback', icon: IconAward },
+  { to: '/student/portfolio', label: 'nav.studentProgress', icon: IconUsers },
+  { to: '/student/discussions', label: 'nav.studentDiscussions', icon: IconFile },
+  { to: '/join-class', label: 'nav.joinClass', icon: IconPlus },
+];
+
+const GUARDIAN_NAV: NavItem[] = [
+  { to: '/guardian', label: 'nav.guardianDashboard', end: true, icon: IconGrid },
 ];
 
 const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'Overview', end: true, icon: IconGrid },
+  { to: '/admin', label: 'nav.adminOverview', end: true, icon: IconGrid },
 ];
 
 export default function RootLayout(): React.ReactElement {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
   const { isAuthenticated, fullName, user, accountType, signOut } = useAuth();
   const { backendStatus, actor, clearActor } = useDemoAuth();
   const location = useLocation();
@@ -120,11 +128,13 @@ export default function RootLayout(): React.ReactElement {
   const navItems =
     effectiveRole === 'teacher'
       ? TEACHER_NAV
-      : effectiveRole === 'administrator'
-        ? ADMIN_NAV
-        : effectiveRole === 'student'
-          ? STUDENT_NAV
-          : [];
+      : effectiveRole === 'guardian'
+        ? GUARDIAN_NAV
+        : effectiveRole === 'administrator'
+          ? ADMIN_NAV
+          : effectiveRole === 'student'
+            ? STUDENT_NAV
+            : [];
   const displayName = fullName || actor?.label || user?.email || 'Account';
   const initials = displayName
     .replace(/\([^)]*\)/g, '')
@@ -184,9 +194,11 @@ export default function RootLayout(): React.ReactElement {
                 <div className="cl-sidebar__group-label">
                   {effectiveRole === 'teacher'
                     ? 'Teacher Workspace'
-                    : effectiveRole === 'administrator'
-                      ? 'Administrator Console'
-                      : 'Student Workspace'}
+                    : effectiveRole === 'guardian'
+                      ? 'Guardian Portal'
+                      : effectiveRole === 'administrator'
+                        ? 'Administrator Console'
+                        : 'Student Workspace'}
                 </div>
               )}
               <ul className="cl-sidebar__list">
@@ -198,10 +210,10 @@ export default function RootLayout(): React.ReactElement {
                       className={({ isActive }) =>
                         `cl-sidebar__link ${isActive ? 'cl-sidebar__link--active' : ''}`
                       }
-                      title={collapsed ? item.label : undefined}
+                      title={collapsed ? t(item.label) : undefined}
                     >
                       {item.icon}
-                      {!collapsed && <span>{item.label}</span>}
+                      {!collapsed && <span>{t(item.label)}</span>}
                     </NavLink>
                   </li>
                 ))}
@@ -264,6 +276,7 @@ export default function RootLayout(): React.ReactElement {
           </div>
 
           <div className="cl-topbar__right">
+            <LanguageToggle />
             <Button
               variant="secondary"
               size="sm"

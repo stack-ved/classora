@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-const THEME_STORAGE_KEY = 'classora_theme_v2';
+const THEME_STORAGE_KEY = 'classora_theme_v3';
 
 function getInitialTheme(): Theme {
   // 1. Try reading user preference from localStorage
@@ -12,11 +12,11 @@ function getInitialTheme(): Theme {
       return stored;
     }
   } catch {
-    // localStorage unavailable, continue to system preference
+    // localStorage unavailable, continue to default
   }
 
-  // 2. Default to refined midnight-navy glassmorphism matching the authentication experience
-  return 'dark';
+  // 2. Default to EduPass blue-and-white Himalayan glassmorphism
+  return 'light';
 }
 
 export function useTheme() {

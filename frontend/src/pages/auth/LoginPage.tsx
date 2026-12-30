@@ -31,9 +31,11 @@ export default function LoginPage(): React.ReactElement {
     const target =
       accountType === 'teacher'
         ? '/teacher'
-        : accountType === 'administrator'
-          ? '/admin'
-          : '/student';
+        : accountType === 'guardian'
+          ? '/guardian'
+          : accountType === 'administrator'
+            ? '/admin'
+            : '/student';
     return <Navigate to={target} replace />;
   }
 

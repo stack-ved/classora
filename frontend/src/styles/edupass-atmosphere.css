@@ -1,0 +1,793 @@
+/* ==========================================================================
+   Classora — EduPass Nepal Visual Atmosphere & Blue-White Glassmorphism
+   Applies realistic Himalayan mountain + cloud atmosphere, frosted glass
+   surfaces, crisp typography, and smooth restrained motion across all views.
+   ========================================================================== */
+
+/* 1. EduPass Blue-and-White Glassmorphism Theme Tokens (Light / Default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme='light'] {
+  --color-primary-navy: #1e3a8a;
+  --color-navy-dark: #1e40af;
+  --color-navy-light: #2563eb;
+  --color-primary-teal: #2563eb;
+  --color-teal-hover: #1d4ed8;
+  --color-teal-subtle: rgba(37, 99, 235, 0.1);
+
+  --color-bg: #e6f0fb;
+  --color-surface: rgba(255, 255, 255, 0.76);
+  --color-surface-elevated: rgba(255, 255, 255, 0.88);
+  --color-surface-hover: rgba(239, 246, 255, 0.72);
+
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-inverse: #ffffff;
+
+  --color-border: rgba(148, 163, 184, 0.28);
+  --color-border-subtle: rgba(191, 219, 254, 0.52);
+  --color-border-strong: rgba(59, 130, 246, 0.42);
+
+  --shadow-sm:
+    0 8px 24px -10px rgba(30, 58, 138, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-md:
+    0 16px 40px -14px rgba(30, 58, 138, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-lg:
+    0 24px 56px -18px rgba(30, 58, 138, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  /* EduPass sky & mountain palette (Alpine Daylight) */
+  --ep-sky-bg: linear-gradient(
+    180deg,
+    #cfe4fb 0%,
+    #e2effd 36%,
+    #f1f7fe 68%,
+    #dcebfb 100%
+  );
+  --ep-cloud-top: #ffffff;
+  --ep-cloud-bottom: #e0f2fe;
+  --ep-mtn-far-top: #b8d4f2;
+  --ep-mtn-far-bottom: #d8e8fa;
+  --ep-mtn-mid-top: #7aa7dc;
+  --ep-mtn-mid-bottom: #b6d3f3;
+  --ep-mtn-snow-top: #ffffff;
+  --ep-mtn-snow-bottom: #dbeafe;
+  --ep-mtn-near-top: #4b7ec2;
+  --ep-mtn-near-bottom: #8cb5e6;
+  --ep-cursor-glow: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.18) 0%,
+    rgba(147, 197, 253, 0.08) 42%,
+    transparent 70%
+  );
+  --ep-glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(241, 247, 255, 0.68) 100%
+  );
+  --ep-glass-border: rgba(255, 255, 255, 0.72);
+  --ep-glass-sidebar: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(239, 246, 255, 0.76) 100%
+  );
+  --ep-glass-topbar: rgba(255, 255, 255, 0.74);
+}
+
+/* Dark Twilight Himalayan Theme (Optional Toggle)
+   -------------------------------------------------------------------------- */
+[data-theme='dark'] {
+  --ep-sky-bg: linear-gradient(
+    180deg,
+    #071226 0%,
+    #0d1e3d 42%,
+    #13294d 72%,
+    #0c1a33 100%
+  );
+  --ep-cloud-top: #93c5fd;
+  --ep-cloud-bottom: #1e3a8a;
+  --ep-mtn-far-top: #1d3a68;
+  --ep-mtn-far-bottom: #102446;
+  --ep-mtn-mid-top: #162f57;
+  --ep-mtn-mid-bottom: #0d1f3d;
+  --ep-mtn-snow-top: #bfdbfe;
+  --ep-mtn-snow-bottom: #3b82f6;
+  --ep-mtn-near-top: #0f2344;
+  --ep-mtn-near-bottom: #081326;
+  --ep-cursor-glow: radial-gradient(
+    circle,
+    rgba(96, 165, 250, 0.16) 0%,
+    rgba(59, 130, 246, 0.06) 44%,
+    transparent 70%
+  );
+  --ep-glass-bg: linear-gradient(
+    145deg,
+    rgba(15, 27, 52, 0.74) 0%,
+    rgba(10, 19, 38, 0.66) 100%
+  );
+  --ep-glass-border: rgba(147, 197, 253, 0.18);
+  --ep-glass-sidebar: linear-gradient(
+    180deg,
+    rgba(10, 19, 38, 0.84) 0%,
+    rgba(8, 15, 31, 0.78) 100%
+  );
+  --ep-glass-topbar: rgba(10, 19, 38, 0.74);
+}
+
+/* 2. Global Body & Backdrop Layer
+   -------------------------------------------------------------------------- */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--ep-sky-bg) !important;
+  background-attachment: fixed !important;
+  color: var(--color-text);
+}
+
+.ep-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--ep-sky-bg);
+}
+
+.ep-sky-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+}
+
+.ep-sky-glow--sun {
+  width: 560px;
+  height: 360px;
+  top: -120px;
+  right: 10%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(191, 219, 254, 0.28) 55%, transparent 75%);
+}
+
+[data-theme='dark'] .ep-sky-glow--sun {
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.24) 0%, rgba(59, 130, 246, 0.1) 55%, transparent 75%);
+}
+
+.ep-sky-glow--horizon {
+  width: 72vw;
+  height: 260px;
+  bottom: 12%;
+  left: 14%;
+  background: radial-gradient(ellipse, rgba(147, 197, 253, 0.34) 0%, transparent 72%);
+}
+
+/* Subtle cursor-following ambient light */
+.ep-cursor-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 440px;
+  height: 440px;
+  border-radius: 9999px;
+  background: var(--ep-cursor-glow);
+  filter: blur(36px);
+  opacity: 0;
+  transition: opacity 320ms ease;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Animated clouds */
+@keyframes epCloudDriftSlow {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes epCloudDriftGentle {
+  0% {
+    transform: translate3d(3%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-3%, 0, 0);
+  }
+  100% {
+    transform: translate3d(3%, 0, 0);
+  }
+}
+
+.ep-clouds {
+  position: absolute;
+  left: -8%;
+  width: 116%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ep-clouds--far {
+  top: 6%;
+  height: 36vh;
+  opacity: 0.72;
+  animation: epCloudDriftSlow 46s ease-in-out infinite;
+}
+
+.ep-clouds--near {
+  bottom: 14%;
+  height: 28vh;
+  opacity: 0.58;
+  animation: epCloudDriftGentle 34s ease-in-out infinite;
+}
+
+[data-theme='dark'] .ep-clouds--far {
+  opacity: 0.16;
+}
+
+[data-theme='dark'] .ep-clouds--near {
+  opacity: 0.12;
+}
+
+.ep-clouds__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Layered Himalayan mountains */
+.ep-mountains {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(46vh, 420px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ep-mountains__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 3. Foreground Layering & Frosted Glass Surfaces
+   -------------------------------------------------------------------------- */
+.cl-landing,
+.cl-app-shell,
+.nm-auth-viewport,
+.ud-shell {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hide legacy dark-only studio background when EduPassBackdrop is active */
+.cl-studio-bg {
+  display: none !important;
+}
+
+/* Frosted glass cards, panels, modals, tables */
+.nm-card,
+.cl-glass-panel,
+.nm-modal,
+.nm-empty-state,
+.ud-glass-card {
+  background: var(--ep-glass-bg);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid var(--ep-glass-border);
+  box-shadow: var(--shadow-sm);
+  border-radius: 18px;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.nm-card:hover,
+.cl-glass-panel:hover,
+.ud-glass-card--interactive:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.ud-glass-card--interactive:hover {
+  transform: translateY(-2px);
+}
+
+/* Frosted sidebar & topbar */
+.cl-sidebar {
+  background: var(--ep-glass-sidebar);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-right: 1px solid var(--ep-glass-border);
+}
+
+.cl-topbar,
+.cl-landing-nav {
+  background: var(--ep-glass-topbar);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--ep-glass-border);
+}
+
+.cl-sidebar__link--active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(59, 130, 246, 0.1));
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .cl-sidebar__link--active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(79, 70, 229, 0.22));
+  border: 1px solid rgba(147, 197, 253, 0.24);
+  color: #eff6ff;
+}
+
+/* Primary & Secondary Buttons in EduPass Blue-and-White */
+.nm-btn--primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border-color: rgba(29, 78, 216, 0.35);
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.55);
+}
+
+.nm-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.65);
+  transform: translateY(-1px);
+}
+
+[data-theme='light'] .nm-btn--secondary {
+  background: rgba(255, 255, 255, 0.78);
+  color: #1e293b;
+  border-color: rgba(148, 163, 184, 0.38);
+}
+
+[data-theme='light'] .nm-btn--secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(37, 99, 235, 0.42);
+  color: #1d4ed8;
+}
+
+[data-theme='light'] .cl-section-kicker {
+  color: #1d4ed8;
+}
+
+[data-theme='light'] .cl-step-num {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.24);
+}
+
+[data-theme='light'] .cl-eyebrow {
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: #1e3a8a;
+  backdrop-filter: blur(12px);
+}
+
+[data-theme='light'] .nm-table-wrap {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 12px;
+}
+
+[data-theme='light'] .nm-table th {
+  background: rgba(239, 246, 255, 0.85);
+  color: #1e3a8a;
+}
+
+/* 4. Auth Shell EduPass Blue-and-White Glassmorphism Adaptation
+   -------------------------------------------------------------------------- */
+[data-theme='light'] .nm-auth-viewport {
+  background: transparent;
+  color: #0f172a;
+}
+
+[data-theme='dark'] .nm-auth-viewport {
+  background: transparent;
+}
+
+.nm-auth-studio-glow,
+.nm-auth-light-streak,
+.nm-auth-particles {
+  display: none;
+}
+
+[data-theme='light'] .nm-auth-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(241, 247, 255, 0.76) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 24px 56px -18px rgba(30, 58, 138, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme='light'] .nm-auth-brand,
+[data-theme='light'] .nm-auth-brand .cl-brand,
+[data-theme='light'] .nm-auth-title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .nm-auth-subtitle,
+[data-theme='light'] .nm-auth-caption,
+[data-theme='light'] .nm-auth-footer {
+  color: #475569;
+}
+
+[data-theme='light'] .nm-auth-label {
+  color: #1e293b;
+}
+
+[data-theme='light'] .nm-auth-input {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(148, 163, 184, 0.42);
+  color: #0f172a;
+}
+
+[data-theme='light'] .nm-auth-input:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+[data-theme='light'] .nm-auth-toggle-btn {
+  background: rgba(37, 99, 235, 0.08);
+  color: #1e3a8a;
+}
+
+[data-theme='light'] .nm-auth-role-card {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #334155;
+}
+
+[data-theme='light'] .nm-auth-role-card__title {
+  color: #0f172a;
+}
+
+[data-theme='light'] .nm-auth-role-card__desc {
+  color: #475569;
+}
+
+[data-theme='light'] .nm-auth-role-card--active {
+  background: linear-gradient(145deg, rgba(219, 234, 254, 0.85), rgba(239, 246, 255, 0.92));
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+[data-theme='light'] .nm-auth-btn--secondary,
+[data-theme='light'] .nm-auth-btn--google {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0f172a;
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+[data-theme='light'] .nm-auth-btn--secondary:hover:not(:disabled),
+[data-theme='light'] .nm-auth-btn--google:hover:not(:disabled) {
+  background: #ffffff;
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+[data-theme='light'] .nm-auth-link {
+  color: #1d4ed8;
+}
+
+[data-theme='light'] .nm-auth-check {
+  color: #334155;
+}
+
+[data-theme='light'] .nm-auth-alert--error {
+  background: rgba(254, 226, 226, 0.9);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #991b1b;
+}
+
+[data-theme='light'] .nm-auth-alert--success {
+  background: rgba(220, 252, 231, 0.9);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #166534;
+}
+
+[data-theme='light'] .nm-auth-alert--info {
+  background: rgba(219, 234, 254, 0.9);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #1e40af;
+}
+
+/* 5. UDAAN Judges Demo Styles
+   -------------------------------------------------------------------------- */
+.ud-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ud-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--ep-glass-topbar);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--ep-glass-border);
+}
+
+.ud-topbar__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ud-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3.5rem;
+  animation: clPageReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ud-demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.32);
+}
+
+[data-theme='dark'] .ud-demo-pill {
+  background: rgba(59, 130, 246, 0.22);
+  color: #bfdbfe;
+  border-color: rgba(147, 197, 253, 0.34);
+}
+
+.ud-portal-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ud-portal-tab {
+  min-height: 36px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.ud-portal-tab:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+
+.ud-portal-tab--active {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.65);
+}
+
+.ud-role-banner {
+  padding: 1.25rem 1.4rem;
+  border-radius: 18px;
+  background: var(--ep-glass-bg);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid var(--ep-glass-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.ud-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ud-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.ud-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ud-kpi-card {
+  padding: 1.1rem 1.2rem;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+}
+
+.ud-kpi-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0.35rem 0 0.2rem;
+  color: var(--color-text);
+}
+
+.ud-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.ud-workflow-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: var(--ep-glass-bg);
+  border: 1px solid var(--ep-glass-border);
+  margin-bottom: 1.25rem;
+}
+
+.ud-workflow-step {
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+}
+
+[data-theme='dark'] .ud-workflow-step {
+  background: rgba(59, 130, 246, 0.18);
+  color: #bfdbfe;
+  border-color: rgba(147, 197, 253, 0.26);
+}
+
+.ud-workflow-step--done {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  border-color: var(--color-success-border);
+}
+
+.ud-toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 60;
+  max-width: min(420px, calc(100vw - 2rem));
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: var(--color-surface-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ud-progress-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.ud-progress-bar__fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  transition: width 260ms ease;
+}
+
+/* 6. Responsive Adjustments (320px, 375px, 768px, 1024px, 1440px, 1920px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .ud-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ud-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .ud-grid-2,
+  .ud-grid-3,
+  .ud-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .ud-main {
+    padding: 1rem 0.85rem 2.5rem;
+  }
+
+  .ud-topbar__inner {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .ep-cursor-light {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .ud-portal-tab {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .ud-role-banner {
+    padding: 1rem;
+  }
+}
+
+/* 7. Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ep-clouds--far,
+  .ep-clouds--near {
+    animation: none !important;
+  }
+
+  .ep-cursor-light {
+    display: none !important;
+  }
+
+  .ud-main,
+  .nm-card,
+  .cl-glass-panel,
+  .ud-glass-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

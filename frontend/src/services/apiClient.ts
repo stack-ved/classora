@@ -1210,4 +1210,343 @@ export const apiClient = {
     }
     return await resp.blob();
   },
+
+  // ---- Guardian Portal & Admin Verification ----
+  getGuardianProfile: (actor: DemoActor) =>
+    requestJson<{
+      guardian_user_id: string;
+      full_name: string;
+      phone_masked: string | null;
+      preferred_language: 'en' | 'ne';
+      account_status: 'pending' | 'verified' | 'rejected' | 'suspended';
+      created_at: string;
+      updated_at: string;
+    }>('/api/v1/guardian/profile', { actor }),
+
+  updateGuardianProfile: (
+    actor: DemoActor,
+    payload: { full_name: string; phone_masked?: string | null; preferred_language: 'en' | 'ne' }
+  ) =>
+    requestJson<Record<string, unknown>>('/api/v1/guardian/profile', {
+      method: 'PUT',
+      actor,
+      body: payload,
+    }),
+
+  createGuardianLinkRequest: (
+    actor: DemoActor,
+    payload: {
+      student_identifier_input: string;
+      student_name_input: string;
+      relationship_label: string;
+      verification_note?: string;
+    }
+  ) =>
+    requestJson<Record<string, unknown>>('/api/v1/guardian/link-requests', {
+      method: 'POST',
+      actor,
+      body: payload,
+    }),
+
+  listGuardianLinkRequests: (actor: DemoActor) =>
+    requestJson<{
+      items: {
+        request_id: string;
+        student_identifier_input: string;
+        student_name_input: string;
+        relationship_label: string;
+        verification_note: string;
+        status: 'pending' | 'verified' | 'rejected' | 'suspended';
+        created_at: string;
+        reviewed_at: string | null;
+        admin_decision_note: string;
+      }[];
+      total: number;
+    }>('/api/v1/guardian/link-requests', { actor }),
+
+  listGuardianVerifiedStudents: (actor: DemoActor) =>
+    requestJson<{
+      account_status: 'pending' | 'verified' | 'rejected' | 'suspended';
+      items: {
+        relationship_id: string;
+        relationship_label: string;
+        student_profile_id: string;
+        public_student_id: string | null;
+        student_name: string;
+        class_name: string | null;
+        section: string | null;
+        institution: string | null;
+      }[];
+      total: number;
+    }>('/api/v1/guardian/students', { actor }),
+
+  getGuardianStudentDashboard: (actor: DemoActor, studentProfileId: string) =>
+    requestJson<{
+      student: {
+        student_profile_id: string;
+        public_student_id: string | null;
+        student_name: string;
+        class_name: string;
+        section: string;
+        institution: string;
+        academic_year: string;
+      };
+      attendance: {
+        total_days: number;
+        present_days: number;
+        attendance_percentage: number;
+      };
+      academic_summary: {
+        total_assignments: number;
+        completed_assignments: number;
+        pending_assignments: number;
+        missing_assignments: number;
+        published_reports_count: number;
+        average_percentage: number | null;
+      };
+      assignments: {
+        assignment_id: string;
+        title: string;
+        subject: string;
+        classroom_name: string;
+        due_at: string | null;
+        max_marks: number;
+        submitted_at: string | null;
+        is_late: boolean;
+        tracking_state: string;
+        evaluation_status: string;
+      }[];
+      published_feedback: {
+        submission_id: string;
+        assignment_id: string;
+        assignment_title: string;
+        subject: string;
+        total_marks: number;
+        max_marks: number;
+        percentage: number;
+        teacher_feedback: string;
+        strengths: string[];
+        improvements: string[];
+        question_breakdown: Record<string, unknown>[];
+        released_at: string;
+      }[];
+      notifications: {
+        notification_id: string;
+        channel: string;
+        notification_type: string;
+        status: string;
+        created_at: string;
+      }[];
+      announcements: {
+        announcement_id: string;
+        title: string;
+        body: string;
+        audience: string;
+        created_at: string;
+      }[];
+    }>(`/api/v1/guardian/students/${encodeURIComponent(studentProfileId)}/dashboard`, { actor }),
+
+  adminListGuardians: (actor: DemoActor) =>
+    requestJson<{
+      items: {
+        guardian_user_id: string;
+        full_name: string;
+        phone_masked: string | null;
+        account_status: 'pending' | 'verified' | 'rejected' | 'suspended';
+        verified_students_count: number;
+        created_at: string;
+      }[];
+      total: number;
+    }>('/api/v1/admin/guardians', { actor }),
+
+  adminListGuardianRequests: (actor: DemoActor, status?: string) => {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    return requestJson<{
+      items: {
+        request_id: string;
+        guardian_user_id: string;
+        guardian_name: string;
+        student_profile_id: string | null;
+        student_identifier_input: string;
+        student_name_input: string;
+        relationship_label: string;
+        verification_note: string;
+        status: 'pending' | 'verified' | 'rejected' | 'suspended';
+        created_at: string;
+        admin_decision_note: string;
+      }[];
+      total: number;
+    }>(`/api/v1/admin/guardian-requests${qs}`, { actor });
+  },
+
+  adminDecideGuardianRequest: (
+    actor: DemoActor,
+    requestId: string,
+    payload: {
+      decision: 'pending' | 'verified' | 'rejected' | 'suspended';
+      student_profile_id?: string | null;
+      decision_note?: string;
+    }
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/admin/guardian-requests/${encodeURIComponent(requestId)}/decision`,
+      { method: 'POST', actor, body: payload }
+    ),
+
+  adminUpdateGuardianStatus: (
+    actor: DemoActor,
+    guardianUserId: string,
+    status: 'pending' | 'verified' | 'rejected' | 'suspended'
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/admin/guardians/${encodeURIComponent(guardianUserId)}/status`,
+      { method: 'POST', actor, body: { status } }
+    ),
+
+  adminCreateAnnouncement: (
+    actor: DemoActor,
+    payload: { title: string; body: string; audience?: string }
+  ) =>
+    requestJson<Record<string, unknown>>('/api/v1/admin/announcements', {
+      method: 'POST',
+      actor,
+      body: payload,
+    }),
+
+  // ---- Student Discussions & Moderation ----
+  listDiscussionPosts: (
+    actor: DemoActor,
+    params?: { category?: string; q?: string; sort?: 'recent' | 'popular' }
+  ) => {
+    const sp = new URLSearchParams();
+    if (params?.category) sp.set('category', params.category);
+    if (params?.q) sp.set('q', params.q);
+    if (params?.sort) sp.set('sort', params.sort);
+    const qs = sp.toString() ? `?${sp.toString()}` : '';
+    return requestJson<{
+      categories: string[];
+      items: {
+        post_id: string;
+        author_display_name: string;
+        author_role: string;
+        category: string;
+        title: string;
+        content: string;
+        is_pinned: boolean;
+        is_hidden: boolean;
+        reply_count: number;
+        reaction_count: number;
+        user_reacted: boolean;
+        created_at: string;
+      }[];
+      total: number;
+    }>(`/api/v1/discussions/posts${qs}`, { actor });
+  },
+
+  createDiscussionPost: (
+    actor: DemoActor,
+    payload: {
+      category: string;
+      title: string;
+      content: string;
+      author_display_name?: string;
+    }
+  ) =>
+    requestJson<Record<string, unknown>>('/api/v1/discussions/posts', {
+      method: 'POST',
+      actor,
+      body: payload,
+    }),
+
+  getDiscussionPost: (actor: DemoActor, postId: string) =>
+    requestJson<{
+      post_id: string;
+      author_display_name: string;
+      author_role: string;
+      category: string;
+      title: string;
+      content: string;
+      is_pinned: boolean;
+      is_hidden: boolean;
+      reply_count: number;
+      reaction_count: number;
+      user_reacted: boolean;
+      created_at: string;
+      replies: {
+        reply_id: string;
+        author_display_name: string;
+        author_role: string;
+        content: string;
+        is_pinned: boolean;
+        is_hidden: boolean;
+        created_at: string;
+      }[];
+    }>(`/api/v1/discussions/posts/${encodeURIComponent(postId)}`, { actor }),
+
+  replyToDiscussionPost: (
+    actor: DemoActor,
+    postId: string,
+    payload: { content: string; author_display_name?: string }
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/discussions/posts/${encodeURIComponent(postId)}/replies`,
+      { method: 'POST', actor, body: payload }
+    ),
+
+  toggleDiscussionReaction: (actor: DemoActor, postId: string) =>
+    requestJson<{ post_id: string; reacted: boolean; reaction_count: number }>(
+      `/api/v1/discussions/posts/${encodeURIComponent(postId)}/reactions`,
+      { method: 'POST', actor }
+    ),
+
+  reportDiscussionPost: (actor: DemoActor, postId: string, reason: string) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/discussions/posts/${encodeURIComponent(postId)}/report`,
+      { method: 'POST', actor, body: { reason } }
+    ),
+
+  moderateDiscussionPost: (
+    actor: DemoActor,
+    postId: string,
+    payload: { is_pinned?: boolean; is_hidden?: boolean; hidden_reason?: string }
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/discussions/posts/${encodeURIComponent(postId)}/moderate`,
+      { method: 'POST', actor, body: payload }
+    ),
+
+  listDiscussionReports: (actor: DemoActor) =>
+    requestJson<{
+      items: {
+        report_id: string;
+        post_id: string;
+        post_title: string;
+        post_category: string;
+        post_author: string;
+        reason: string;
+        status: 'open' | 'resolved' | 'dismissed';
+        created_at: string;
+      }[];
+      total: number;
+    }>('/api/v1/discussions/reports', { actor }),
+
+  resolveDiscussionReport: (
+    actor: DemoActor,
+    reportId: string,
+    payload: { status: 'resolved' | 'dismissed'; resolution_note?: string; hide_post?: boolean }
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/discussions/reports/${encodeURIComponent(reportId)}/resolve`,
+      { method: 'POST', actor, body: payload }
+    ),
+
+  adminSuspendDiscussionUser: (
+    actor: DemoActor,
+    userId: string,
+    payload: { is_suspended: boolean; reason?: string }
+  ) =>
+    requestJson<Record<string, unknown>>(
+      `/api/v1/admin/discussions/users/${encodeURIComponent(userId)}/suspension`,
+      { method: 'POST', actor, body: payload }
+    ),
 };

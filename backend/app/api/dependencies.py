@@ -47,6 +47,7 @@ class ActorRole(str, Enum):
 
     STUDENT = "student"
     TEACHER = "teacher"
+    GUARDIAN = "guardian"
     ADMINISTRATOR = "administrator"
 
 
@@ -299,5 +300,17 @@ def require_administrator(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Administrator role is required for this operation.",
+        )
+    return actor
+
+
+def require_guardian(
+    actor: ActorContext = Depends(get_current_actor),
+) -> ActorContext:
+    """Ensure the authenticated actor has the `guardian` role."""
+    if actor.role != ActorRole.GUARDIAN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Guardian role is required for this operation.",
         )
     return actor

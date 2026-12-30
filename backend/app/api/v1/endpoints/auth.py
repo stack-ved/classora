@@ -15,6 +15,7 @@ from app.api.dependencies import (
 )
 from app.core.auth import UserRole, UserRoleRepository
 from app.persistence import DatabaseManager, StudentProfileRepository
+from app.persistence.guardian_portal_repository import GuardianPortalRepository
 from app.schemas.common import IdentifierStr, NyayaBaseSchema
 
 router = APIRouter(tags=["Authentication & Roles"])
@@ -100,6 +101,11 @@ def provision_initial_role(
         StudentProfileRepository(db).ensure_google_student_onboarding_gate(
             user.actor_id,
             email=user.email,
+        )
+    elif assigned == UserRole.GUARDIAN:
+        GuardianPortalRepository(db).ensure_profile(
+            user.actor_id,
+            full_name=(user.email.split("@")[0] if user.email else "Parent / Guardian"),
         )
 
     return AuthMeResponse(

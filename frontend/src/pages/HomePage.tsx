@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../context/AuthContext';
+import { LanguageToggle } from '../context/LanguageContext';
 import ClassoraLogo from '../components/brand/ClassoraLogo';
 import Footer from '../components/layout/Footer';
 import { Badge, Button } from '../components/ui';
@@ -15,9 +16,11 @@ export default function HomePage(): React.ReactElement {
     ? '/onboarding'
     : accountType === 'teacher'
       ? '/teacher'
-      : accountType === 'administrator'
-        ? '/admin'
-        : '/student';
+      : accountType === 'guardian'
+        ? '/guardian'
+        : accountType === 'administrator'
+          ? '/admin'
+          : '/student';
 
   return (
     <div className="cl-landing">
@@ -37,6 +40,14 @@ export default function HomePage(): React.ReactElement {
 
           <div className="nm-actions">
             <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/udaan-demo')}
+            >
+              UDAAN Judges Demo
+            </Button>
+            <LanguageToggle />
+            <Button
               variant="secondary"
               size="sm"
               onClick={toggleTheme}
@@ -45,7 +56,7 @@ export default function HomePage(): React.ReactElement {
               {theme === 'light' ? 'Dark' : 'Light'}
             </Button>
             {isAuthenticated ? (
-              <Button variant="primary" size="sm" onClick={() => navigate(workspacePath)}>
+              <Button variant="secondary" size="sm" onClick={() => navigate(workspacePath)}>
                 Open Workspace
               </Button>
             ) : (
@@ -53,7 +64,7 @@ export default function HomePage(): React.ReactElement {
                 <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
                   Sign In
                 </Button>
-                <Button variant="primary" size="sm" onClick={() => navigate('/register')}>
+                <Button variant="secondary" size="sm" onClick={() => navigate('/register')}>
                   Get Started
                 </Button>
               </>
@@ -83,14 +94,17 @@ export default function HomePage(): React.ReactElement {
           </p>
 
           <div className="cl-hero-actions">
+            <Button variant="primary" size="lg" onClick={() => navigate('/udaan-demo')}>
+              UDAAN Judges Demo
+            </Button>
             {isAuthenticated ? (
-              <Button variant="primary" size="lg" onClick={() => navigate(workspacePath)}>
+              <Button variant="secondary" size="lg" onClick={() => navigate(workspacePath)}>
                 Continue to {accountType === 'teacher' ? 'Teacher Workspace' : accountType === 'administrator' ? 'Administrator Console' : 'Student Portal'} (
                 {fullName || user?.email})
               </Button>
             ) : (
               <>
-                <Button variant="primary" size="lg" onClick={() => navigate('/register')}>
+                <Button variant="secondary" size="lg" onClick={() => navigate('/register')}>
                   Create Free Account
                 </Button>
                 <Button variant="secondary" size="lg" onClick={() => navigate('/login')}>

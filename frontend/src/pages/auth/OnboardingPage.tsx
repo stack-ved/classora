@@ -32,6 +32,9 @@ export default function OnboardingPage(): React.ReactElement {
   if (!loading && isAuthenticated && existingType === 'teacher') {
     return <Navigate to="/teacher" replace />;
   }
+  if (!loading && isAuthenticated && existingType === 'guardian') {
+    return <Navigate to="/guardian" replace />;
+  }
 
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +68,12 @@ export default function OnboardingPage(): React.ReactElement {
     if (selectedType === 'teacher') {
       setSubmitting(false);
       navigate('/teacher', { replace: true });
+      return;
+    }
+
+    if (selectedType === 'guardian') {
+      setSubmitting(false);
+      navigate('/guardian', { replace: true });
       return;
     }
 
@@ -146,6 +155,21 @@ export default function OnboardingPage(): React.ReactElement {
                 Manage classrooms, extract exam questions, review AI steps, and publish marks.
               </span>
             </button>
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedType === 'guardian'}
+              className={`nm-auth-role-card ${selectedType === 'guardian' ? 'nm-auth-role-card--active' : ''}`}
+              onClick={() => setSelectedType('guardian')}
+              disabled={submitting}
+              style={{ gridColumn: '1 / -1' }}
+            >
+              <span className="nm-auth-role-card__title">Parent / Guardian</span>
+              <span className="nm-auth-role-card__desc">
+                Monitor your child&apos;s attendance, assignments, and teacher-published feedback after school verification.
+              </span>
+            </button>
           </div>
         </div>
 
@@ -216,6 +240,8 @@ export default function OnboardingPage(): React.ReactElement {
             </>
           ) : selectedType === 'teacher' ? (
             'Continue to Teacher Workspace'
+          ) : selectedType === 'guardian' ? (
+            'Continue to Guardian Portal'
           ) : (
             'Send Guardian Verification Email'
           )}

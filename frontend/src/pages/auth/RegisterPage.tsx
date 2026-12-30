@@ -38,7 +38,18 @@ export default function RegisterPage(): React.ReactElement {
       return <Navigate to="/onboarding" replace />;
     }
     return (
-      <Navigate to={existingAccountType === 'teacher' ? '/teacher' : '/student'} replace />
+      <Navigate
+        to={
+          existingAccountType === 'teacher'
+            ? '/teacher'
+            : existingAccountType === 'guardian'
+              ? '/guardian'
+              : existingAccountType === 'administrator'
+                ? '/admin'
+                : '/student'
+        }
+        replace
+      />
     );
   }
 
@@ -220,6 +231,21 @@ export default function RegisterPage(): React.ReactElement {
               <span className="nm-auth-role-card__title">Teacher</span>
               <span className="nm-auth-role-card__desc">
                 Create assignments, verify AI steps, and publish approved grades.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={accountType === 'guardian'}
+              className={`nm-auth-role-card ${accountType === 'guardian' ? 'nm-auth-role-card--active' : ''}`}
+              onClick={() => setAccountType('guardian')}
+              disabled={submitting || googleLoading}
+              style={{ gridColumn: '1 / -1' }}
+            >
+              <span className="nm-auth-role-card__title">Parent / Guardian</span>
+              <span className="nm-auth-role-card__desc">
+                Request school-verified linking to monitor your child&apos;s assignments and published teacher feedback.
               </span>
             </button>
           </div>

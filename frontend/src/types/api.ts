@@ -3,7 +3,7 @@
  * Do not invent fields that do not exist in backend responses.
  */
 
-export type ActorRole = 'teacher' | 'student' | 'administrator';
+export type ActorRole = 'teacher' | 'student' | 'guardian' | 'administrator';
 
 export interface DemoActor {
   actorId: string;

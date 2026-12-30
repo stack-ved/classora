@@ -1,9 +1,15 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import RootLayout from '../layouts/RootLayout';
 import TeacherLayout from '../layouts/TeacherLayout';
 import StudentLayout from '../layouts/StudentLayout';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
+import { UdaanDemoProvider } from '../demo/UdaanDemoContext';
+import UdaanDemoHomePage from '../pages/demo/UdaanDemoHomePage';
+import UdaanTeacherPortal from '../pages/demo/UdaanTeacherPortal';
+import UdaanStudentPortal from '../pages/demo/UdaanStudentPortal';
+import UdaanGuardianPortal from '../pages/demo/UdaanGuardianPortal';
+import UdaanAdminPortal from '../pages/demo/UdaanAdminPortal';
 import HomePage from '../pages/HomePage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
@@ -36,12 +42,30 @@ import StudentResultsPage from '../pages/student/StudentResultsPage';
 import StudentAIFeedbackPage from '../pages/student/StudentAIFeedbackPage';
 import StudentPortfolioPage from '../pages/student/StudentPortfolioPage';
 import JoinClassroomPage from '../pages/student/JoinClassroomPage';
+import GuardianDashboardPage from '../pages/guardian/GuardianDashboardPage';
+import DiscussionsPage from '../pages/discussions/DiscussionsPage';
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
 import NotFoundPage from '../pages/NotFoundPage';
 
 export default function AppRoutes(): React.ReactElement {
   return (
     <Routes>
+      {/* Isolated UDAAN Hackathon Interactive Judges Demo (No Login Required) */}
+      <Route
+        path="/udaan-demo"
+        element={
+          <UdaanDemoProvider>
+            <Outlet />
+          </UdaanDemoProvider>
+        }
+      >
+        <Route index element={<UdaanDemoHomePage />} />
+        <Route path="teacher" element={<UdaanTeacherPortal />} />
+        <Route path="student" element={<UdaanStudentPortal />} />
+        <Route path="guardian" element={<UdaanGuardianPortal />} />
+        <Route path="admin" element={<UdaanAdminPortal />} />
+      </Route>
+
       {/* Full-viewport Glassmorphism Authentication Routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
@@ -103,6 +127,7 @@ export default function AppRoutes(): React.ReactElement {
           <Route path="review/:submissionId" element={<TeacherReviewWorkspacePage />} />
           <Route path="ai-review/:submissionId" element={<TeacherAIReviewPage />} />
           <Route path="released" element={<TeacherReleasedResultsPage />} />
+          <Route path="discussions" element={<DiscussionsPage />} />
         </Route>
 
         <Route
@@ -120,7 +145,17 @@ export default function AppRoutes(): React.ReactElement {
           <Route path="results" element={<StudentResultsPage />} />
           <Route path="feedback/:submissionId" element={<StudentAIFeedbackPage />} />
           <Route path="portfolio" element={<StudentPortfolioPage />} />
+          <Route path="discussions" element={<DiscussionsPage />} />
         </Route>
+
+        <Route
+          path="guardian"
+          element={
+            <ProtectedRoute allowedRoles={['guardian']}>
+              <GuardianDashboardPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="admin"

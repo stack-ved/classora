@@ -37,6 +37,14 @@ export default function AuthCallbackPage(): React.ReactElement {
         navigate('/teacher', { replace: true });
         return;
       }
+      if (accountType === 'guardian') {
+        navigate('/guardian', { replace: true });
+        return;
+      }
+      if (accountType === 'administrator') {
+        navigate('/admin', { replace: true });
+        return;
+      }
       // Returning or new Google OAuth student: verify backend guardian status before entering /student
       apiClient
         .getGuardianVerificationStatus()
