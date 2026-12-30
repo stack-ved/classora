@@ -5,18 +5,25 @@
 
 ### A Smarter Way to Teach. A Better Way to Learn.
 
-**Connecting Teachers, Students and Guardians in One Learning Ecosystem.**
+**One connected learning ecosystem for Teachers, Students, Guardians and Schools.**
 
 <br/>
 
-[![Live Website](https://img.shields.io/badge/🌐_Live_Website-Visit_Classora-2563EB?style=for-the-badge)](https://YOUR-CLASSORA-VERCEL-URL)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/stack-ved/classora)
+[![Live Website](https://img.shields.io/badge/🌐_EXPLORE_CLASSORA-Live_Website-2563EB?style=for-the-badge)](https://YOUR-CLASSORA-VERCEL-URL)
+[![GitHub](https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github)](https://github.com/stack-ved/classora)
+[![Built with Antigravity](https://img.shields.io/badge/Built_with-Google_Antigravity-8B5CF6?style=for-the-badge)](https://antigravity.google/)
+
+<br/>
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Python](https://img.shields.io/badge/Python-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Database-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
-![AI](https://img.shields.io/badge/AI-Assisted_Learning-8B5CF6?style=flat-square)
+![Gemini](https://img.shields.io/badge/Google_Gemini-AI_Assistance-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
+
+<br/>
+
+**Designed with purpose. Developed with AI assistance. Built for better education.**
 
 </div>
 
@@ -24,175 +31,252 @@
 
 ## 🌍 About Classora
 
-Classora is an educational management and learning collaboration platform designed to improve the connection between teachers, students, guardians and schools.
+Education should not stop when the school bell rings.
 
-Traditional education often depends on classroom interaction, manual assignment checking and repeated communication between teachers and parents.
+Classora is an educational management and learning collaboration platform that connects teachers, students, verified guardians and school administrators in one digital environment.
 
-Classora brings these activities together in one digital learning environment.
+Traditional education often involves repetitive assignment checking, disconnected communication, limited visibility into student progress and difficulties maintaining learning activities beyond classroom hours.
 
-It helps teachers manage assignments, supports AI-assisted evaluation, encourages student discussions, tracks academic progress and allows verified guardians to follow their children's learning journey.
+**Classora brings these activities together.**
 
-> **Our vision:** Learning should not stop when the school bell rings.
+It helps teachers organize assignments and evaluate student work, gives students opportunities to learn and discuss topics, and enables verified guardians to follow academic progress and teacher feedback.
+
+> **Our mission:** Give teachers more time to teach, students more opportunities to learn, and guardians a meaningful role in education.
 
 ---
 
-## 🚀 Explore Classora
+## 🚀 Experience Classora
 
 <div align="center">
 
-### Experience the Platform
+### Your Connected Learning Platform
 
-**[🌐 OPEN CLASSORA LIVE](https://YOUR-CLASSORA-VERCEL-URL)**
+[![Visit Classora](https://img.shields.io/badge/OPEN_CLASSORA-Visit_Live_Platform-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://YOUR-CLASSORA-VERCEL-URL)
 
-Explore the platform and experience its learning ecosystem.
+Explore the platform and discover how its different portals work together.
 
 </div>
 
 ---
 
-## ✨ Core Features
+## ✨ Platform Features
 
-### 👨‍🏫 1. Teacher Portal
+<table>
+<tr>
+<td width="50%">
+
+### 👨‍🏫 Teacher Portal
 
 - Create and manage assignments.
-- Reuse assignments and learning materials.
-- Track lesson and syllabus completion.
+- Reuse saved learning materials.
+- Track syllabus and lesson progress.
 - Review student submissions.
-- Get AI-assisted evaluation and feedback suggestions.
-- Correct and approve feedback before publishing.
-- Monitor class and topic-wise progress.
+- Get AI-assisted evaluation suggestions.
+- Correct and approve feedback.
+- Monitor class and topic-wise understanding.
 
-### 🎓 2. Student Portal
+</td>
+<td width="50%">
+
+### 🎓 Student Portal
 
 - View assignments and deadlines.
 - Upload assignment work.
-- Track submission and evaluation status.
+- Track submission status.
 - Receive teacher-approved feedback.
-- Understand mistakes and improve learning.
-- Participate in student discussions.
-- Connect with classmates beyond classroom hours.
+- Understand mistakes and corrections.
+- Discuss academic topics.
+- Continue learning beyond school hours.
 
-### 👨‍👩‍👦 3. Verified Guardian Portal
+</td>
+</tr>
+<tr>
+<td width="50%">
 
-- Securely connect with a verified student.
+### 👨‍👩‍👦 Verified Guardian Portal
+
+- Connect with a verified student.
 - Monitor assignment completion.
 - View published teacher feedback.
-- Follow student learning progress.
-- Understand teacher suggestions.
-- Stay informed about academic activities.
+- Follow academic progress.
+- Understand teacher recommendations.
+- Stay informed about learning activities.
 
-### 🏫 4. School Administration
+</td>
+<td width="50%">
+
+### 🏫 Administration Portal
 
 - Manage teachers and students.
 - Organize classes and academic activities.
-- Manage guardian verification.
-- Monitor institutional learning activities.
-- Support communication and coordination.
+- Handle guardian verification.
+- Monitor institutional activities.
+- Support school-level coordination.
 
-### 💬 5. Student Discussion Platform
+</td>
+</tr>
+</table>
 
-- Discuss academic topics with classmates.
-- Ask questions outside school hours.
+### 💬 Student Discussion Community
+
+Classora encourages students to learn together.
+
+- Ask questions and discuss academic topics.
+- Connect with classmates outside school.
 - Encourage peer-to-peer learning.
-- Support discussions during holidays.
+- Keep students engaged during holidays.
 - Build learning communities around shared subjects.
 
-### 🤖 6. AI-Assisted Assignment Evaluation
+### 🤖 AI-Assisted Assignment Evaluation
 
-- Extract readable content from submitted documents.
-- Assist with mathematical evaluation.
-- Identify uncertain content for human review.
-- Generate explanatory feedback suggestions.
-- Allow teachers to correct and approve results.
+- Extract readable content from submitted documents using OCR.
+- Check supported mathematical expressions using SymPy.
+- Use Gemini for AI-assisted interpretation and feedback suggestions where enabled.
+- Identify uncertain content for teacher review.
+- Let teachers correct and approve feedback before publication.
 
-**Important:** AI assists teachers; it does not replace the teacher's final academic decision.
+**Responsible AI principle:** AI assists the teacher. The teacher retains the final academic decision.
 
 ---
 
 ## 🔄 How Classora Works
 
+The complete learning journey:
+
 ```mermaid
 flowchart TD
-    A[Teacher Creates Assignment] --> B[Student Receives Assignment]
-    B --> C[Student Uploads Work]
-    C --> D[OCR Extracts Readable Content]
-    D --> E[SymPy Checks Supported Mathematics]
-    E --> F[Gemini AI Assists Evaluation]
-    F --> G[Teacher Reviews and Corrects]
-    G --> H[Teacher Approves Feedback]
-    H --> I[Student Views Published Feedback]
-    H --> J[Verified Guardian Views Progress]
-    I --> K[Student Learns and Improves]
-    K --> L[Discussion and Further Learning]
+    A["👨‍🏫 Teacher Creates Assignment"] --> B["🎓 Student Receives Assignment"]
+    B --> C["📄 Student Uploads Work"]
+    C --> D["OCR Extracts Readable Content"]
+    D --> E["SymPy Checks Supported Mathematics"]
+    E --> F["Gemini Assists Evaluation"]
+    F --> G["Teacher Reviews and Corrects"]
+    G --> H["Teacher Approves and Publishes"]
+    H --> I["Student Receives Feedback"]
+    H --> J["Verified Guardian Sees Progress"]
+    I --> K["Student Improves Understanding"]
+    K --> L["💬 Discussion and Further Learning"]
 ```
+
+### A teacher stays in control
+
+1. Teacher creates an assignment.
+2. Student submits the completed work.
+3. The system extracts and analyses readable content.
+4. AI and mathematical tools assist the evaluation.
+5. Teacher reviews uncertain items and corrects feedback.
+6. Approved feedback becomes visible to the student and authorized guardian.
 
 ---
 
 ## 🧠 Technology Stack
 
-| Technology | Purpose |
+### Frontend
+
+| Technology | What it does |
 |---|---|
-| React | Frontend user interface |
-| TypeScript | Type-safe frontend development |
-| Vite | Frontend development and build |
-| Tailwind CSS | Responsive styling |
-| Python | Backend development |
-| FastAPI | Backend APIs and application logic |
-| Supabase Auth | Authentication and session management |
-| Google OAuth 2.0 | Google sign-in authorization |
-| Supabase / SQLite | Hosted and local data storage, depending on environment |
-| Google Gemini | AI-assisted interpretation and feedback |
-| OCR | Extracting text from uploaded assignments |
-| SymPy | Deterministic mathematical verification |
+| React 19 | Builds interactive user interfaces and portals |
+| TypeScript | Improves code reliability through type checking |
+| Vite | Frontend development server and production bundling |
+| Tailwind CSS | Responsive layouts and visual styling |
+
+### Backend and Data
+
+| Technology | What it does |
+|---|---|
+| Python | Backend programming |
+| FastAPI | API endpoints and application logic |
+| Supabase Auth | User authentication and session management |
+| Google OAuth 2.0 | Authorization for Google sign-in through the configured auth provider |
+| Supabase | Hosted data and access policies where configured |
+| SQLite | Local development database where configured |
+
+### AI and Document Processing
+
+| Technology | What it does |
+|---|---|
+| Google Gemini | AI-assisted interpretation and explanatory feedback |
+| OCR | Extracts readable text from uploaded documents |
+| SymPy | Performs deterministic mathematical checks for supported expressions |
 
 ---
 
-## ⚙️ Technology in Action
+## ⚙️ Where Each Technology Is Used
 
-| Workflow | Technology Used |
+| Platform Workflow | Technology |
 |---|---|
-| Google sign-in | OAuth 2.0 through the configured authentication provider |
+| Google sign-in | OAuth 2.0 through the authentication provider |
 | User authentication | Supabase Auth |
 | Assignment creation | React + FastAPI |
-| Document processing | Python + OCR |
-| Mathematical checking | SymPy |
+| Assignment submission | React + FastAPI |
+| Document text extraction | Python + OCR |
+| Mathematical verification | SymPy |
 | AI-assisted feedback | Google Gemini |
-| Data storage | Supabase / SQLite |
-| Teacher review | Teacher Portal |
+| Data storage | Configured Supabase / SQLite environment |
+| Teacher approval | Teacher Portal |
 | Guardian access | Verified account and role-based permissions |
+
+---
+
+## 🛠️ Built With AI Assistance
+
+<div align="center">
+
+### 🤖 Google Antigravity
+
+[![Google Antigravity](https://img.shields.io/badge/Development_Environment-Google_Antigravity-8B5CF6?style=for-the-badge)](https://antigravity.google/)
+
+</div>
+
+Classora was developed with the assistance of **Google Antigravity**, an AI-powered development environment.
+
+AI-assisted development supported the project workflow, including:
+
+- Understanding requirements and planning features.
+- Developing and refining frontend interfaces.
+- Building and improving backend workflows.
+- Debugging and resolving development issues.
+- Improving code structure and user experience.
+- Testing and refining the prototype.
+
+**AI was a development assistant, not a replacement for human decisions.** Project direction, requirements, implementation review and final decisions remained human-guided.
 
 ---
 
 ## 💡 Why We Built Classora
 
-1. Reduce the time teachers spend checking assignments and preparing feedback.
-2. Improve communication between teachers and students after school.
-3. Help students connect and discuss academic topics.
-4. Help teachers monitor lesson progress and complete the syllabus on time.
-5. Keep students engaged through assignments and discussions during holidays.
-6. Support collaboration between students from different schools where shared teaching is available.
-7. Make test-copy checking and evaluation more organized.
-8. Save and reuse assignments across academic years when the syllabus remains relevant.
-9. Maintain student learning history and analyse topic-wise understanding.
-10. Make guardians active learning partners through verified access to student progress and teacher feedback.
+| No. | Challenge We Want to Address |
+|---:|---|
+| 01 | Reduce the time teachers spend checking assignments and preparing feedback. |
+| 02 | Improve teacher–student interaction after school hours. |
+| 03 | Help students connect and discuss academic topics. |
+| 04 | Help teachers monitor lesson progress and complete the syllabus on time. |
+| 05 | Keep students engaged through assignments and discussions during holidays. |
+| 06 | Support students from different schools learning the same topic where shared teaching is available. |
+| 07 | Make test-copy checking and evaluation more organized. |
+| 08 | Save and reuse assignments across academic years when the syllabus remains relevant. |
+| 09 | Maintain student learning history and analyse topic-wise understanding. |
+| 10 | Make guardians active learning partners through verified access to progress and teacher feedback. |
 
 ---
 
 ## 🌱 Expected Impact
 
-| Beneficiary | Expected Benefit |
+| Who Benefits? | Expected Impact |
 |---|---|
 | Teachers | Less repetitive checking and communication |
-| Students | Better feedback and learning collaboration |
-| Guardians | More visibility into academic progress |
-| Schools | Better academic coordination |
-| Education Community | More connected learning beyond classrooms |
+| Students | Better feedback and collaborative learning |
+| Guardians | Clearer visibility into academic progress |
+| Schools | Improved academic coordination |
+| Education Community | Connected learning beyond classrooms |
+
+*These are intended benefits to validate through real school pilots, not measured outcomes claimed by the prototype.*
 
 ---
 
-## 🛠️ Run Locally
+## 🛠️ Run Classora Locally
 
-### Prerequisites
+### Requirements
 
 - Node.js
 - npm
@@ -218,84 +302,96 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-### 4. Start the backend
+### 4. Set up the backend
 
-Open another terminal:
-
-```bash
-cd backend
-```
-
-Create and activate a virtual environment on Windows:
+Open a second terminal:
 
 ```powershell
+cd backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```powershell
 pip install -r requirements.txt
 ```
 
-Start FastAPI:
+### 5. Start FastAPI
 
 ```bash
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-**Note:** Configure the required environment variables before running the application. Never commit API keys, passwords or private credentials.
+Configure the required environment variables before running the application.
+
+**Never commit API keys, passwords, access tokens or private credentials to GitHub.**
 
 ---
 
 ## 🔐 Security and Responsible AI
 
-- Role-based access for platform users.
-- Guardian verification before accessing linked student information.
+- Role-based access to platform features.
+- Guardian verification before access to linked student information.
 - Teacher approval before publishing evaluation feedback.
 - AI-generated suggestions are not treated as final grades.
-- Sensitive configuration belongs in environment variables.
-- Student information should only be accessible to authorized users.
+- Sensitive credentials are kept in environment variables.
+- Student information must only be available to authorized users.
 
 ---
 
 ## 🧪 Project Status
 
-**Classora is developed as a hackathon prototype.**
+<kbd>HACKATHON PROTOTYPE</kbd>
 
-The prototype focuses on demonstrating the core educational journey, connected user portals, assignment workflows, AI-assisted evaluation and guardian visibility.
+Classora is developed as a hackathon prototype focused on demonstrating a connected educational workflow.
 
-Some integrations and capabilities may depend on deployment configuration or require further testing before real-world school-wide use.
+The project brings together:
+
+- Teacher, student, guardian and administration portals.
+- Assignment creation and submission.
+- AI-assisted evaluation workflows.
+- Teacher-reviewed feedback.
+- Student discussion and learning collaboration.
+- Guardian visibility into published academic progress.
+
+Some integrations and features depend on deployment configuration and require further validation before large-scale school adoption.
 
 ---
 
 ## 🔮 Future Scope
 
-- More advanced learning analytics.
+- Advanced topic-wise learning analytics.
 - Expanded subject-wise evaluation.
 - Improved cross-school learning communities.
 - Additional guardian communication options.
 - Better syllabus and curriculum tracking.
 - More accessible learning experiences.
+- Expanded school integrations.
 
 ---
 
 ## 👨‍💻 Project Information
 
-**Project:** Classora  
-**Presented by:** Ved Prakash Joshi  
-**Organization:** UDAAN Hackathon Project  
-**Repository:** [stack-ved/classora](https://github.com/stack-ved/classora)
+| Detail | Information |
+|---|---|
+| Project | Classora |
+| Presented by | **Ved Prakash Joshi** |
+| Project Context | UDAAN Provincial Hackathon |
+| Repository | [stack-ved/classora](https://github.com/stack-ved/classora) |
+| Development Environment | Google Antigravity |
+| Deployment | Vercel frontend, with backend deployment configured separately |
 
 ---
 
 <div align="center">
 
+## 🎓 CLASSORA
+
 ### Building a More Connected Learning Experience.
 
 **शिक्षक, विद्यार्थी र अभिभावकलाई एउटै सिकाइ यात्रामा जोड्दै।**
 
-⭐ If you find Classora interesting, consider starring the repository!
+<br/>
+
+**Made with ❤️ and AI-assisted development using Google Antigravity.**
+
+⭐ If you find Classora interesting, consider starring this repository!
 
 </div>
