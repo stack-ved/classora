@@ -51,7 +51,7 @@ It helps teachers organize assignments and evaluate student work, gives students
 
 ### Your Connected Learning Platform
 
-[![Visit Classora](https://img.shields.io/badge/OPEN_CLASSORA-Visit_Live_Platform-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://YOUR-CLASSORA-VERCEL-URL)
+[![Visit Classora](https://img.shields.io/badge/OPEN_CLASSORA-Visit_Live_Platform-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://classora-xsv4-vedu-projects.vercel.app/)
 
 Explore the platform and discover how its different portals work together.
 
